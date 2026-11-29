@@ -47,7 +47,7 @@ class ImdbEpisodeRatingsRepositoryTest {
         val ratings = repository.getEpisodeRatings(
             imdbId = "tt0903747",
             tmdbId = 1396,
-            addonEpisodes = listOf(AddonEpisodeAirDate(season = 1, episode = 1, airDate = "2008-01-20"))
+            addonEpisodes = listOf(AddonEpisodeAirDate(season = 1, episode = 1, released = "2008-01-20"))
         )
 
         assertTrue(ratings.isEmpty())
@@ -84,7 +84,7 @@ class ImdbEpisodeRatingsRepositoryTest {
         val ratings = repository.getEpisodeRatings(
             imdbId = "tt0903747",
             tmdbId = 1396,
-            addonEpisodes = listOf(AddonEpisodeAirDate(season = 1, episode = 1, airDate = "2008-01-20"))
+            addonEpisodes = listOf(AddonEpisodeAirDate(season = 1, episode = 1, released = "2008-01-20"))
         )
 
         assertEquals(mapOf((1 to 1) to 9.0), ratings)
