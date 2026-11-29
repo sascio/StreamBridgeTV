@@ -91,7 +91,8 @@ jobs:
       - name: Build debug APKs (fullDebug + playstoreDebug)
         run: |
           set -o pipefail
-          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --stacktrace 2>&1 | tee gradle-apk.log
+          ./gradlew --stop || true
+          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-apk.log
 
       - name: Surface APK build errors
         if: failure()

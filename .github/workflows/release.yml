@@ -114,7 +114,10 @@ jobs:
           python3 native/usenet/scripts/check_prebuilts.py
 
       - name: Run release tests & assemble release APKs
-        run: ./gradlew :app:testFullReleaseUnitTest :app:assembleFullRelease :app:assemblePlaystoreRelease --stacktrace
+        run: |
+          ./gradlew :app:testFullReleaseUnitTest --stacktrace
+          ./gradlew --stop || true
+          ./gradlew :app:assembleFullRelease :app:assemblePlaystoreRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
 
       - name: Generate SHA-256 checksums for all release APKs
         run: |

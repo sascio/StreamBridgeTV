@@ -16,7 +16,7 @@
       "owner": "android-build",
       "pattern": [
         {
-          "regexp": "^([^:\\s]+\\.(?:java|kt|kts|xml)):(\\d+):(\\d+)?\\s*(?:error:)?\\s*(.+)$",
+          "regexp": "^([^:\\s]+\\.(?:java|kt|kts|xml)):(\\d+):(\\d+)?\\s*error:\\s*(.+)$",
           "file": 1,
           "line": 2,
           "column": 3,
