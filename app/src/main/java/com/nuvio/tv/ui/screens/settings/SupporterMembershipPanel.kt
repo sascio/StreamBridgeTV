@@ -45,6 +45,7 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
 import com.nuvio.tv.core.qr.QrCodeGenerator
 import com.nuvio.tv.domain.model.MemberTier
@@ -78,7 +79,8 @@ internal fun SupporterMembershipPanel(
     modifier: Modifier = Modifier
 ) {
     val manageMembership = state.overview?.subscriptionActive == true
-    val actionUrl = if (manageMembership) PatreonMembershipUrl else supportUrl
+    val fallbackSupportUrl = "https://github.com/${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}"
+    val actionUrl = if (manageMembership) PatreonMembershipUrl else supportUrl.ifBlank { fallbackSupportUrl }
     val qrBitmap = remember(actionUrl) {
         runCatching { QrCodeGenerator.generate(actionUrl, 420) }.getOrNull()
     }

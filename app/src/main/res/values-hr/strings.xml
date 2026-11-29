@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Nastavi gledati</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Filmovi</string>
@@ -454,7 +454,7 @@
     <string name="licenses_attributions_section_ui">UI BIBLIOTEKE</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Koristi se za efekte zamućenja pozadine. Autor: Chris Banes. Licencirano pod Apache licencom, verzija 2.0.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Izvorni kôd i uvjeti licence dostupni su u repozitoriju projekta. Licencirano pod GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio koristi TMDB API za metapodatke o filmovima i serijama, grafike, trailere, glumce, produkcijske detalje, kolekcije i preporuke. Ovaj proizvod koristi TMDB API, ali ga TMDB ne podržava niti certificira.</string>
@@ -1608,7 +1608,7 @@
     <string name="trakt_watch_progress_dialog_title">Napredak gledanja</string>
     <string name="trakt_watch_progress_dialog_subtitle">Odaberi trebaju li nastavak reprodukcije i Nastavi gledati koristiti Trakt ili Nuvio Sync, dok Trakt scrobblanje ostaje aktivno.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">Izvor biblioteke</string>
     <string name="trakt_library_source_subtitle">Odaberi koji izvor Nuvio čita za tvoju biblioteku</string>
     <string name="trakt_library_source_dialog_title">Izvor biblioteke</string>
@@ -2247,7 +2247,7 @@
     <string name="library_delete_subtitle">Ovo uklanja popis i sve njegove stavke s Trakta.</string>
     <string name="library_delete_confirm">Izbriši</string>
     <string name="library_source_local">LOKALNO</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Spremljeno</string>
     <string name="library_source_cloud">Oblak</string>
@@ -2364,8 +2364,8 @@
     <string name="official_server_description">Prijava na prilagođenom poslužitelju bit će prekinuta i aplikacija će se ponovno pokrenuti sa službenom uslugom.</string>
     <string name="official_server_action">Koristi službeni poslužitelj</string>
     <string name="custom_server_error_invalid_url">Unesi ispravan HTTP ili HTTPS Backend URL.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv je službeni poslužitelj i već je odabran.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv je službeni poslužitelj. Zatvori ovaj dijalog i odaberi Koristi službeni poslužitelj za povratak.</string>
+    <string name="custom_server_error_official_active">The default server je službeni poslužitelj i već je odabran.</string>
+    <string name="custom_server_error_official_available">The default server je službeni poslužitelj. Zatvori ovaj dijalog i odaberi Koristi službeni poslužitelj za povratak.</string>
     <string name="custom_server_error_connection">Nije moguće dosegnuti krajnju točku za otkrivanje. Provjeri URL i dostupnost poslužitelja.</string>
     <string name="custom_server_error_http">Krajnja točka za otkrivanje vratila je HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Dokument za otkrivanje veći je od dopuštenog.</string>
@@ -2675,7 +2675,7 @@
     <string name="cd_trailer_controls">Kontrole trailera</string>
     <string name="cd_seek_bar">Traka za premotavanje</string>
     <string name="cd_unlink">Odspoji</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Trakt logo</string>
     <string name="cd_trakt_qr">QR za aktivaciju Trakta</string>
     <string name="cd_imdb">IMDb</string>
@@ -2687,7 +2687,7 @@
     <string name="cd_expand">Proširi %1$s</string>
     <string name="cd_collapse">Sažmi %1$s</string>
     <string name="cd_qr_login">QR kôd za prijavu</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">Prijava uspješna</string>
     <string name="debug_generate_description">Debug-generirana stavka %1$s #%2$d</string>

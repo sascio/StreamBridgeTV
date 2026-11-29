@@ -328,14 +328,38 @@ class UpdateViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             if (useSystemInstaller) {
                 runCatching { ApkInstaller.launchSystemInstaller(context, apkFile) }
-                    .onFailure { error -> Log.w(TAG, "System installer failed", error) }
+                    .onFailure { error ->
+                        Log.w(TAG, "System installer failed", error)
+                        if (error is SecurityException) {
+                            downloadStore.clear()
+                            _uiState.update {
+                                it.copy(
+                                    downloadedApkPath = null,
+                                    errorMessage = error.message ?: context.getString(R.string.update_error_download_failed),
+                                    showBanner = true
+                                )
+                            }
+                        }
+                    }
                 return@launch
             }
             runCatching { ApkInstaller.install(context, apkFile, background = false) }
-                .onFailure {
-                    Log.w(TAG, "Session install failed, falling back to the system installer", it)
+                .onFailure { error ->
+                    if (error is SecurityException) {
+                        Log.w(TAG, "APK security validation failed", error)
+                        downloadStore.clear()
+                        _uiState.update {
+                            it.copy(
+                                downloadedApkPath = null,
+                                errorMessage = error.message ?: context.getString(R.string.update_error_download_failed),
+                                showBanner = true
+                            )
+                        }
+                        return@onFailure
+                    }
+                    Log.w(TAG, "Session install failed, falling back to the system installer", error)
                     runCatching { ApkInstaller.launchSystemInstaller(context, apkFile) }
-                        .onFailure { error -> Log.w(TAG, "System installer failed", error) }
+                        .onFailure { sysError -> Log.w(TAG, "System installer failed", sysError) }
                 }
         }
     }

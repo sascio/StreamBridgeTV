@@ -59,10 +59,10 @@ internal object Labels {
 }
 
 /** Application id of the release build of the app, the app under test of the profile collection. */
-internal const val DEFAULT_TARGET_PACKAGE = "com.nuvio.tv"
+internal const val DEFAULT_TARGET_PACKAGE = "com.streambridge.tv"
 
 /** Application id of the benchmark build of the app, it carries the `.debug` suffix. */
-internal const val BENCHMARK_TARGET_PACKAGE = "com.nuvio.tv.debug"
+internal const val BENCHMARK_TARGET_PACKAGE = "com.streambridge.tv.debug"
 
 /** Application id of this test module, never a valid app-under-test package. */
 internal const val TEST_MODULE_PACKAGE = "com.nuvio.tv.baselineprofile"
@@ -73,7 +73,7 @@ internal const val TEST_MODULE_PACKAGE = "com.nuvio.tv.baselineprofile"
  */
 internal const val TARGET_PACKAGE_ARGUMENT = "androidx.benchmark.targetPackageName"
 
-private const val LOG_TAG = "NuvioBaselineProfile"
+private const val LOG_TAG = "StreamBridgeBaselineProfile"
 
 /** Default time budget for a single UI expectation before a journey gives up. */
 internal const val UI_TIMEOUT_MS = 8_000L
@@ -118,10 +118,10 @@ internal fun resolveTargetPackage(device: UiDevice, expected: String): String {
 
     val pluginTarget = instrumentationArg(TARGET_PACKAGE_ARGUMENT)
     val installedPackages = runCatching {
-        device.executeShellCommand("pm list packages com.nuvio")
+        device.executeShellCommand("pm list packages com.streambridge")
             .lineSequence()
             .map { it.trim().removePrefix("package:") }
-            .filter { it.startsWith("com.nuvio") && it != TEST_MODULE_PACKAGE }
+            .filter { it.startsWith("com.streambridge") && it != TEST_MODULE_PACKAGE }
             .sorted()
             .toList()
     }.getOrDefault(emptyList())

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Tiếp tục xem</string>
     <string name="type_movie">Phim</string>
     <string name="type_movies">Phim</string>
@@ -450,7 +450,7 @@
     <string name="licenses_attributions_section_ui">THƯ VIỆN GIAO DIỆN NGƯỜI DÙNG</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Dùng cho hiệu ứng làm mờ nền. Được tạo bởi Chris Banes. Được cấp phép theo Giấy phép Apache, Phiên bản 2.0.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Mã nguồn và các điều khoản cấp phép có sẵn trong kho lưu trữ của dự án. Phần mềm được cấp phép theo Giấy phép Công cộng GNU phiên bản 3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio sử dụng API TMDB để lấy dữ liệu phim và TV, ảnh hiển thị, trailer, diễn viên, thông tin sản xuất, bộ sưu tập và đề xuất. Sản phẩm này sử dụng API TMDB nhưng không được TMDB xác thực hoặc chứng nhận.</string>
@@ -2263,7 +2263,7 @@
     <string name="library_delete_subtitle">Thao tác này sẽ xóa danh sách và tất cả mục danh sách khỏi Trakt.</string>
     <string name="library_delete_confirm">Xóa</string>
     <string name="library_source_local">CỤC BỘ</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Đã lưu</string>
     <string name="library_source_cloud">Đám mây</string>
@@ -2380,8 +2380,8 @@
     <string name="official_server_description">Bạn sẽ bị đăng xuất khỏi máy chủ tùy chỉnh và ứng dụng sẽ khởi động lại với dịch vụ chính thức.</string>
     <string name="official_server_action">Sử dụng máy chủ chính thức</string>
     <string name="custom_server_error_invalid_url">Nhập URL Backend HTTP hoặc HTTPS hợp lệ.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv là máy chủ chính thức và đã được chọn.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv là máy chủ chính thức. Vui lòng đóng hộp thoại này và chọn “Sử dụng máy chủ chính thức” để chuyển trở lại.</string>
+    <string name="custom_server_error_official_active">The default server là máy chủ chính thức và đã được chọn.</string>
+    <string name="custom_server_error_official_available">The default server là máy chủ chính thức. Vui lòng đóng hộp thoại này và chọn “Sử dụng máy chủ chính thức” để chuyển trở lại.</string>
     <string name="custom_server_error_connection">Không thể tiếp cận điểm cuối phát hiện. Vui lòng kiểm tra lại URL và trạng thái hoạt động của máy chủ.</string>
     <string name="custom_server_error_http">Điểm cuối phát hiện đã trả về HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Tài liệu khám phá có kích thước vượt quá giới hạn cho phép.</string>
@@ -2706,7 +2706,7 @@
     <string name="cd_trailer_controls">Nút điều khiển trailer</string>
     <string name="cd_seek_bar">Thanh tua</string>
     <string name="cd_unlink">Hủy liên kết</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">Mã QR kích hoạt Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2718,7 +2718,7 @@
     <string name="cd_expand">Mở rộng %1$s</string>
     <string name="cd_collapse">Thu gọn %1$s</string>
     <string name="cd_qr_login">Mã QR đăng nhập</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">Đăng nhập thành công</string>
     <string name="debug_generate_description">Mục %1$s được tạo để gỡ lỗi #%2$d</string>

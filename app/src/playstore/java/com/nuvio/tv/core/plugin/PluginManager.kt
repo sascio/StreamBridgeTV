@@ -27,6 +27,12 @@ class PluginManager {
     suspend fun addRepository(manifestUrl: String): Result<PluginRepository> =
         Result.failure(UnsupportedOperationException("Plugins are not available in this build."))
 
+    suspend fun authorizeExternalRepository(repoId: String): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Plugins are not available in this build."))
+
+    suspend fun revokeExternalRepository(repoId: String): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Plugins are not available in this build."))
+
     suspend fun removeRepository(repoId: String) = Unit
 
     suspend fun reconcileWithRemoteRepoUrls(

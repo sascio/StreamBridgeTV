@@ -100,6 +100,7 @@ import androidx.tv.material3.SwitchDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.domain.model.LocalScraperResult
 import com.nuvio.tv.domain.model.PluginRepository
+import com.nuvio.tv.domain.model.RepositoryType
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -298,6 +299,8 @@ fun PluginScreenContent(
                     onToggleAll = { enabled ->
                         viewModel.onEvent(PluginUiEvent.ToggleAllScrapersForRepo(repo.id, enabled))
                     },
+                    onAuthorize = { viewModel.onEvent(PluginUiEvent.RequestAuthorizeRepository(repo.id)) },
+                    onRevoke = { viewModel.onEvent(PluginUiEvent.RevokeRepositoryTrust(repo.id)) },
                     removeFocusRequester = repoDeleteFocusRequesters.getOrPut(repo.id) { FocusRequester() },
                     isLoading = uiState.isLoading,
                     isReadOnly = viewModel.isReadOnly
@@ -338,7 +341,7 @@ fun PluginScreenContent(
         errorMessage = uiState.errorMessage
     )
 
-    if (uiState.isQrModeActive || uiState.pendingRepoChange != null || uiState.pendingScraperEnable != null) {
+    if (uiState.isQrModeActive || uiState.pendingRepoChange != null || uiState.pendingScraperEnable != null || uiState.pendingExternalRepoTrust != null) {
         if (uiState.isQrModeActive) {
             QrCodeOverlay(
                 qrBitmap = uiState.qrCodeBitmap,
@@ -361,6 +364,14 @@ fun PluginScreenContent(
                 scraperName = pending.scraperName,
                 onConfirm = { viewModel.onEvent(PluginUiEvent.ConfirmPendingScraperEnable) },
                 onDismiss = { viewModel.onEvent(PluginUiEvent.DismissPendingScraperEnable) }
+            )
+        }
+
+        uiState.pendingExternalRepoTrust?.let { pending ->
+            ConfirmExternalRepoTrustDialog(
+                info = pending,
+                onConfirm = { viewModel.onEvent(PluginUiEvent.ConfirmAuthorizeRepository(pending.repoId)) },
+                onDismiss = { viewModel.onEvent(PluginUiEvent.DismissAuthorizeRepository) }
             )
         }
     }
@@ -1172,12 +1183,142 @@ private fun ConfirmScraperEnableDialog(
 }
 
 @Composable
+private fun ConfirmExternalRepoTrustDialog(
+    info: PendingExternalRepoTrustInfo,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    BackHandler { onDismiss() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.8f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            onClick = { },
+            modifier = Modifier.width(600.dp),
+            colors = ClickableSurfaceDefaults.colors(
+                containerColor = NuvioTheme.colors.SurfaceVariant
+            ),
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.xl))
+        ) {
+            Column(
+                modifier = Modifier.padding(NuvioTheme.spacing.xl),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = stringResource(R.string.plugin_external_trust_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = NuvioTheme.colors.TextPrimary
+                )
+
+                Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
+
+                Text(
+                    text = stringResource(
+                        R.string.plugin_external_trust_message,
+                        info.repoName,
+                        info.repoUrl,
+                        info.pluginCount
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NuvioTheme.colors.TextSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)) {
+                    Surface(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .focusRequester(focusRequester)
+                            .semantics { role = Role.Button },
+                        colors = ClickableSurfaceDefaults.colors(
+                            containerColor = NuvioTheme.colors.Surface,
+                            focusedContainerColor = NuvioTheme.colors.FocusBackground
+                        ),
+                        border = ClickableSurfaceDefaults.border(
+                            focusedBorder = Border(
+                                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                                shape = RoundedCornerShape(50)
+                            )
+                        ),
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = NuvioTheme.colors.TextPrimary
+                            )
+                            Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
+                            Text(
+                                text = stringResource(R.string.plugin_external_trust_cancel),
+                                color = NuvioTheme.colors.TextPrimary
+                            )
+                        }
+                    }
+
+                    Surface(
+                        onClick = onConfirm,
+                        modifier = Modifier.semantics { role = Role.Button },
+                        colors = ClickableSurfaceDefaults.colors(
+                            containerColor = NuvioTheme.colors.Secondary,
+                            focusedContainerColor = NuvioTheme.colors.SecondaryVariant
+                        ),
+                        border = ClickableSurfaceDefaults.border(
+                            focusedBorder = Border(
+                                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                                shape = RoundedCornerShape(50)
+                            )
+                        ),
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = NuvioTheme.colors.OnSecondary
+                            )
+                            Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
+                            Text(
+                                text = stringResource(R.string.plugin_external_trust_confirm),
+                                color = NuvioTheme.colors.OnSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun RepositoryCard(
     repository: PluginRepository,
     repoScrapers: List<ScraperInfo>,
     onRefresh: () -> Unit,
     onRemove: () -> Unit,
     onToggleAll: (Boolean) -> Unit,
+    onAuthorize: () -> Unit,
+    onRevoke: () -> Unit,
     removeFocusRequester: FocusRequester,
     isLoading: Boolean,
     isReadOnly: Boolean = false
@@ -1186,9 +1327,10 @@ private fun RepositoryCard(
     val allEnabled = repoScrapers.isNotEmpty() && enabledCount == repoScrapers.size
     val anyEnabled = enabledCount > 0
     var isToggleFocused by remember { mutableStateOf(false) }
+    var isTrustFocused by remember { mutableStateOf(false) }
     var isRefreshFocused by remember { mutableStateOf(false) }
     var isRemoveFocused by remember { mutableStateOf(false) }
-    val isCardFocused = isToggleFocused || isRefreshFocused || isRemoveFocused
+    val isCardFocused = isToggleFocused || isTrustFocused || isRefreshFocused || isRemoveFocused
     val cardBorderColor by animateColorAsState(
         targetValue = if (isCardFocused) NuvioTheme.colors.FocusRing else Color.Transparent,
         label = "repositoryCardBorder"
@@ -1239,13 +1381,49 @@ private fun RepositoryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = NuvioTheme.colors.TextSecondary
                 )
+                if (repository.type == RepositoryType.EXTERNAL_DEX) {
+                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+                    Text(
+                        text = stringResource(
+                            if (repository.trusted) {
+                                R.string.plugin_external_dex_trusted_badge
+                            } else {
+                                R.string.plugin_external_dex_untrusted_badge
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (repository.trusted) NuvioTheme.colors.Success else NuvioTheme.colors.Error
+                    )
+                }
             }
 
             if (!isReadOnly) Row(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (repoScrapers.isNotEmpty()) {
+                if (repository.type == RepositoryType.EXTERNAL_DEX) {
+                    Button(
+                        onClick = if (repository.trusted) onRevoke else onAuthorize,
+                        enabled = !isLoading,
+                        modifier = Modifier
+                            .onFocusChanged { isTrustFocused = it.isFocused }
+                            .semantics { role = Role.Button },
+                        colors = ButtonDefaults.colors(
+                            containerColor = if (repository.trusted) NuvioTheme.colors.Surface else NuvioTheme.colors.Secondary,
+                            contentColor = if (repository.trusted) NuvioTheme.colors.TextSecondary else NuvioTheme.colors.OnSecondary,
+                            focusedContainerColor = if (repository.trusted) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.SecondaryVariant,
+                            focusedContentColor = if (repository.trusted) NuvioTheme.colors.Error else NuvioTheme.colors.OnSecondaryVariant
+                        ),
+                        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (repository.trusted) R.string.plugin_revoke_btn else R.string.plugin_authorize_btn
+                            )
+                        )
+                    }
+                }
+                if (repoScrapers.isNotEmpty() && (repository.type != RepositoryType.EXTERNAL_DEX || repository.trusted)) {
                     Surface(
                         onClick = { onToggleAll(!anyEnabled) },
                         modifier = Modifier
@@ -1289,24 +1467,26 @@ private fun RepositoryCard(
                     }
                 }
 
-                Button(
-                    onClick = onRefresh,
-                    enabled = !isLoading,
-                    modifier = Modifier
-                        .onFocusChanged { isRefreshFocused = it.isFocused }
-                        .semantics { role = Role.Button },
-                    colors = ButtonDefaults.colors(
-                        containerColor = NuvioTheme.colors.Surface,
-                        contentColor = NuvioTheme.colors.TextSecondary,
-                        focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                        focusedContentColor = NuvioTheme.colors.Primary
-                    ),
-                    shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = stringResource(R.string.cd_refresh)
-                    )
+                if (repository.type != RepositoryType.EXTERNAL_DEX || repository.trusted) {
+                    Button(
+                        onClick = onRefresh,
+                        enabled = !isLoading,
+                        modifier = Modifier
+                            .onFocusChanged { isRefreshFocused = it.isFocused }
+                            .semantics { role = Role.Button },
+                        colors = ButtonDefaults.colors(
+                            containerColor = NuvioTheme.colors.Surface,
+                            contentColor = NuvioTheme.colors.TextSecondary,
+                            focusedContainerColor = NuvioTheme.colors.FocusBackground,
+                            focusedContentColor = NuvioTheme.colors.Primary
+                        ),
+                        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh)
+                        )
+                    }
                 }
 
                 Button(

@@ -26,7 +26,16 @@ data class PluginUiState(
     // Pending change from phone
     val pendingRepoChange: PendingRepoChangeInfo? = null,
     // Pending scraper enable confirmation
-    val pendingScraperEnable: PendingScraperEnableInfo? = null
+    val pendingScraperEnable: PendingScraperEnableInfo? = null,
+    // Pending external CloudStream (.cs3) DEX repository trust confirmation
+    val pendingExternalRepoTrust: PendingExternalRepoTrustInfo? = null
+)
+
+data class PendingExternalRepoTrustInfo(
+    val repoId: String,
+    val repoName: String,
+    val repoUrl: String,
+    val pluginCount: Int
 )
 
 data class PendingRepoChangeInfo(
@@ -60,4 +69,8 @@ sealed interface PluginUiEvent {
     object RejectPendingRepoChange : PluginUiEvent
     object ConfirmPendingScraperEnable : PluginUiEvent
     object DismissPendingScraperEnable : PluginUiEvent
+    data class RequestAuthorizeRepository(val repoId: String) : PluginUiEvent
+    data class ConfirmAuthorizeRepository(val repoId: String) : PluginUiEvent
+    object DismissAuthorizeRepository : PluginUiEvent
+    data class RevokeRepositoryTrust(val repoId: String) : PluginUiEvent
 }

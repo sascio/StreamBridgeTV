@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Continuer à regarder</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Films</string>
@@ -450,7 +450,7 @@
     <string name="licenses_attributions_section_ui">BIBLIOTHÈQUES D’INTERFACE</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Utilisée pour les effets de flou d’arrière-plan. Créée par Chris Banes. Distribuée sous licence Apache, version 2.0.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Le code source et les conditions de licence sont disponibles dans le dépôt du projet. Distribué sous licence GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio utilise l’API TMDB pour les métadonnées des films et des séries, les visuels, les bandes-annonces, la distribution, les détails de production, les collections et les recommandations. Ce produit utilise l’API TMDB, mais n’est ni approuvé ni certifié par TMDB.</string>
@@ -1623,7 +1623,7 @@
     <string name="trakt_watch_progress_dialog_title">Progression de visionnage</string>
     <string name="trakt_watch_progress_dialog_subtitle">Choisissez si la reprise et Continuer à regarder utilisent Trakt ou Nuvio Sync, le scrobbling Trakt restant actif.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">Source de la bibliothèque</string>
     <string name="trakt_library_source_subtitle">Choisir la source que Nuvio lit pour votre bibliothèque</string>
     <string name="trakt_library_source_dialog_title">Source de la bibliothèque</string>
@@ -2263,7 +2263,7 @@
     <string name="library_delete_subtitle">Cela supprime la liste et tous ses éléments de Trakt.</string>
     <string name="library_delete_confirm">Supprimer</string>
     <string name="library_source_local">LOCAL</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Enregistrés</string>
     <string name="library_source_cloud">Cloud</string>
@@ -2380,8 +2380,8 @@
     <string name="official_server_description">Vous serez déconnecté du serveur personnalisé et l’application redémarrera avec le service officiel.</string>
     <string name="official_server_action">Utiliser le serveur officiel</string>
     <string name="custom_server_error_invalid_url">Saisissez une URL de backend HTTP ou HTTPS valide.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv est le serveur officiel et il est déjà sélectionné.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv est le serveur officiel. Fermez cette boîte de dialogue et choisissez «&#160;Utiliser le serveur officiel&#160;» pour revenir en arrière.</string>
+    <string name="custom_server_error_official_active">The default server est le serveur officiel et il est déjà sélectionné.</string>
+    <string name="custom_server_error_official_available">The default server est le serveur officiel. Fermez cette boîte de dialogue et choisissez «&#160;Utiliser le serveur officiel&#160;» pour revenir en arrière.</string>
     <string name="custom_server_error_connection">Impossible de joindre le point de terminaison de découverte. Vérifiez l’URL et la disponibilité du serveur.</string>
     <string name="custom_server_error_http">Le point de terminaison de découverte a renvoyé le code HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Le document de découverte est plus volumineux que la taille autorisée.</string>
@@ -2706,7 +2706,7 @@
     <string name="cd_trailer_controls">Commandes de la bande-annonce</string>
     <string name="cd_seek_bar">Barre de progression</string>
     <string name="cd_unlink">Dissocier</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">Code QR d’activation Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2718,7 +2718,7 @@
     <string name="cd_expand">Développer %1$s</string>
     <string name="cd_collapse">Réduire %1$s</string>
     <string name="cd_qr_login">Code QR de connexion</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">Connexion réussie</string>
     <string name="debug_generate_description">Élément %1$s n°&#160;%2$d généré en mode débogage</string>

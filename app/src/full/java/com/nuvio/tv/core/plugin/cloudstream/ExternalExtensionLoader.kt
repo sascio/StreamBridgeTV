@@ -162,7 +162,7 @@ private class ReflectivePluginWrapper(private val foreignInstance: Any) : Plugin
     }
 }
 
-private const val MAX_DEX_SIZE = 10 * 1024 * 1024L // 10MB max per .cs3 file
+private const val MAX_DEX_SIZE = CloudStreamPackageValidator.MAX_CS3_ARCHIVE_BYTES
 
 /**
  * Manages downloading, loading, and caching of DEX-based external extensions (.cs3 files).
@@ -177,6 +177,14 @@ class ExternalExtensionLoader @Inject constructor(
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
+        .followSslRedirects(true)
+        .addNetworkInterceptor { chain ->
+            val request = chain.request()
+            if (!request.url.isHttps) {
+                throw SecurityException("Insecure HTTP redirect blocked for .cs3 download: ${request.url}")
+            }
+            chain.proceed(request)
+        }
         .build()
 
     /** Cache of loaded MainAPI instances by scraper ID */
@@ -199,57 +207,109 @@ class ExternalExtensionLoader @Inject constructor(
         scraperId.replace(':', '_').replace('/', '_')
 
     /**
-     * Download a .cs3 DEX file for the given scraper.
+     * Download a .cs3 DEX file for the given scraper, validate archive integrity
+     * and optional SHA-256 checksum before atomic read-only commit.
      * Returns the local file path, or null on failure.
      */
-    suspend fun downloadExtension(scraperId: String, downloadUrl: String): File? = withContext(Dispatchers.IO) {
+    suspend fun downloadExtension(
+        scraperId: String,
+        downloadUrl: String,
+        expectedHash: String? = null
+    ): File? = withContext(Dispatchers.IO) {
         com.nuvio.tv.core.runtime.PluginRuntimeHooks.ensureCloudstreamInitialized()
+        var stagingFile: File? = null
         try {
+            val validatedUrl = CloudStreamPackageValidator.requireHttpsUrl(downloadUrl)
             val targetFile = File(extensionsDir, "${safeFileName(scraperId)}.cs3")
-
-            // Remove existing read-only file before writing (DEX files are set
-            // read-only for API 28+ compat, so overwriting would fail with EACCES)
-            if (targetFile.exists()) {
-                targetFile.setWritable(true)
-                targetFile.delete()
-            }
+            stagingFile = File.createTempFile("cs3-stage-", ".part", extensionsDir)
 
             val request = Request.Builder()
-                .url(downloadUrl)
-                .header("User-Agent", "NuvioTV/1.0")
+                .url(validatedUrl)
+                .header("User-Agent", "StreamBridgeTV/1.0")
                 .build()
 
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     Log.e(TAG, "Failed to download extension $scraperId: HTTP ${response.code}")
+                    stagingFile.delete()
                     return@withContext null
                 }
 
-                val contentLength = response.header("Content-Length")?.toLongOrNull() ?: 0
+                val contentLength = response.header("Content-Length")?.toLongOrNull() ?: 0L
                 if (contentLength > MAX_DEX_SIZE) {
                     Log.w(TAG, "Extension $scraperId too large: $contentLength bytes")
+                    stagingFile.delete()
                     return@withContext null
                 }
 
-                val bytes = response.body?.bytes() ?: return@withContext null
-                if (bytes.size > MAX_DEX_SIZE) {
-                    Log.w(TAG, "Extension $scraperId too large: ${bytes.size} bytes")
+                val body = response.body ?: run {
+                    stagingFile.delete()
                     return@withContext null
                 }
-
-                targetFile.writeBytes(bytes)
-
-                // Fix for Android API 28+: DEX files must be read-only
-                // Writing writable DEX files is blocked on newer Android versions
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    targetFile.setReadOnly()
-                    Log.d(TAG, "Set DEX file read-only for API ${Build.VERSION.SDK_INT}")
+                body.byteStream().use { input ->
+                    stagingFile.outputStream().use { output ->
+                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                        var total = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            total += read
+                            if (total > MAX_DEX_SIZE) {
+                                Log.w(TAG, "Extension $scraperId exceeded max archive size ($MAX_DEX_SIZE bytes)")
+                                stagingFile.delete()
+                                return@withContext null
+                            }
+                            output.write(buffer, 0, read)
+                        }
+                        output.fd.sync()
+                    }
                 }
-
-                Log.d(TAG, "Downloaded extension $scraperId: ${bytes.size} bytes -> ${targetFile.absolutePath}")
-                targetFile
             }
+
+            when (val validation = CloudStreamPackageValidator.validateArchiveFile(stagingFile, expectedHash)) {
+                is CloudStreamPackageValidator.ValidationResult.Invalid -> {
+                    Log.e(TAG, "Rejected .cs3 package for $scraperId (${validation.reason}): ${validation.detail}")
+                    stagingFile.delete()
+                    return@withContext null
+                }
+                is CloudStreamPackageValidator.ValidationResult.Valid -> {
+                    Log.d(TAG, "Validated .cs3 package for $scraperId class=${validation.pluginClassName} sha256=${validation.sha256Hex.take(12)}")
+                }
+            }
+
+            // Set read-only BEFORE publishing into extensionsDir (API 28+ requirement)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !stagingFile.setReadOnly()) {
+                Log.e(TAG, "Could not mark staged .cs3 read-only for $scraperId")
+                stagingFile.delete()
+                return@withContext null
+            }
+
+            if (targetFile.exists()) {
+                targetFile.setWritable(true)
+            }
+            try {
+                java.nio.file.Files.move(
+                    stagingFile.toPath(),
+                    targetFile.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE
+                )
+            } catch (_: Exception) {
+                if (targetFile.exists() && !targetFile.delete()) {
+                    stagingFile.delete()
+                    return@withContext null
+                }
+                if (!stagingFile.renameTo(targetFile)) {
+                    stagingFile.delete()
+                    return@withContext null
+                }
+            }
+
+            ensureDexReadOnly(targetFile)
+            Log.d(TAG, "Downloaded extension $scraperId: ${targetFile.length()} bytes -> ${targetFile.absolutePath}")
+            targetFile
         } catch (e: Exception) {
+            stagingFile?.delete()
             Log.e(TAG, "Error downloading extension $scraperId: ${e.message}", e)
             null
         }
@@ -266,6 +326,12 @@ class ExternalExtensionLoader @Inject constructor(
         val dexFile = File(extensionsDir, "${safeFileName(scraperId)}.cs3")
         if (!dexFile.exists()) {
             Log.e(TAG, "DEX file not found for $scraperId: ${dexFile.absolutePath}")
+            return emptyList()
+        }
+        val archiveValidation = CloudStreamPackageValidator.validateArchiveFile(dexFile)
+        if (archiveValidation is CloudStreamPackageValidator.ValidationResult.Invalid) {
+            Log.e(TAG, "Refusing to load invalid .cs3 archive for $scraperId: ${archiveValidation.detail}")
+            dexFile.delete()
             return emptyList()
         }
 
@@ -441,6 +507,12 @@ class ExternalExtensionLoader @Inject constructor(
             diagnostics.addStep("DEX file NOT FOUND: ${dexFile.name}")
             return emptyList()
         }
+        val archiveValidation = CloudStreamPackageValidator.validateArchiveFile(dexFile)
+        if (archiveValidation is CloudStreamPackageValidator.ValidationResult.Invalid) {
+            diagnostics.addStep("Archive validation failed (${archiveValidation.reason}): ${archiveValidation.detail}")
+            dexFile.delete()
+            return emptyList()
+        }
         diagnostics.addStep("DEX: ${dexFile.length()} bytes")
 
         // Ensure read-only
@@ -591,6 +663,12 @@ class ExternalExtensionLoader @Inject constructor(
 
             val dexFile = File(extensionsDir, "${safeFileName(scraperId)}.cs3")
             if (!dexFile.exists()) continue
+            val archiveValidation = CloudStreamPackageValidator.validateArchiveFile(dexFile)
+            if (archiveValidation is CloudStreamPackageValidator.ValidationResult.Invalid) {
+                Log.w(TAG, "Skipping invalid .cs3 archive during extractor preload ($scraperId): ${archiveValidation.detail}")
+                dexFile.delete()
+                continue
+            }
 
             // Ensure read-only
             ensureDexReadOnly(dexFile)

@@ -1,5 +1,5 @@
 <resources>
-  <string name="app_name">Nuvio</string>
+  <string name="app_name">StreamBridge TV</string>
   <string name="tv_channel_continue_watching">Συνέχεια παρακολούθησης</string>
   <string name="type_movie">Ταινία</string>
   <string name="type_movies">Ταινίες</string>
@@ -419,7 +419,7 @@
   <string name="licenses_attributions_section_ui">ΒΙΒΛΙΟΘΗΚΕΣ UI</string>
   <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
   <string name="licenses_attributions_haze_body">Χρησιμοποιείται για εφέ θολώματος φόντου. Δημιουργήθηκε από τον Chris Banes. Διατίθεται υπό την άδεια Apache, έκδοση 2.0.</string>
-  <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+  <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
   <string name="licenses_attributions_nuvio_body">Ο πηγαίος κώδικας και οι όροι άδειας είναι διαθέσιμοι στο αποθετήριο του έργου. Διατίθεται υπό την άδεια GNU General Public License v3.0.</string>
   <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
   <string name="licenses_attributions_tmdb_body">Το Nuvio χρησιμοποιεί το API του TMDB για μεταδεδομένα ταινιών και σειρών, εικόνες, τρέιλερ, ηθοποιούς, λεπτομέρειες παραγωγής, συλλογές και προτάσεις. Αυτό το προϊόν χρησιμοποιεί το API του TMDB αλλά δεν υποστηρίζεται ούτε πιστοποιείται από το TMDB.</string>
@@ -1371,7 +1371,7 @@
   <string name="trakt_watch_progress_dialog_title">Πρόοδος παρακολούθησης</string>
   <string name="trakt_watch_progress_dialog_subtitle">Επιλέξτε αν η επανάληψη και η Συνέχεια παρακολούθησης θα χρησιμοποιούν Trakt ή Nuvio Sync ενώ το scrobbling Trakt παραμένει ενεργό.</string>
   <string name="trakt_watch_progress_source_trakt">Trakt</string>
-  <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+  <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
   <string name="trakt_library_source_title">Πηγή βιβλιοθήκης</string>
   <string name="trakt_library_source_subtitle">Επιλέξτε ποια βιβλιοθήκη θα χρησιμοποιείται για αποθήκευση και προβολή της συλλογής σας</string>
   <string name="trakt_library_source_dialog_title">Πηγή βιβλιοθήκης</string>
@@ -2069,7 +2069,7 @@
   <string name="library_delete_subtitle">Αυτό θα διαγράψει τη λίστα και όλα τα στοιχεία της από το Trakt.</string>
   <string name="library_delete_confirm">Διαγραφή</string>
   <string name="library_source_local">ΤΟΠΙΚΗ</string>
-  <string name="library_source_nuvio">NUVIO</string>
+  <string name="library_source_nuvio">STREAMBRIDGE</string>
   <string name="library_source_trakt">TRAKT</string>
   <string name="library_source_saved">Αποθηκευμένα</string>
   <string name="library_source_cloud">Cloud</string>
@@ -2166,8 +2166,8 @@
   <string name="official_server_description">Θα αποσυνδεθείτε από τον προσαρμοσμένο διακομιστή και η εφαρμογή θα επανεκκινήσει με την επίσημη υπηρεσία.</string>
   <string name="official_server_action">Χρήση επίσημου διακομιστή</string>
   <string name="custom_server_error_invalid_url">Εισάγετε έγκυρο URL Backend HTTP ή HTTPS.</string>
-  <string name="custom_server_error_official_active">Το api.nuvio.tv είναι ο επίσημος διακομιστής και είναι ήδη επιλεγμένος.</string>
-  <string name="custom_server_error_official_available">Το api.nuvio.tv είναι ο επίσημος διακομιστής. Κλείστε αυτό το παράθυρο διαλόγου και επιλέξτε «Χρήση επίσημου διακομιστή» για να επιστρέψετε.</string>
+  <string name="custom_server_error_official_active">Το The default server είναι ο επίσημος διακομιστής και είναι ήδη επιλεγμένος.</string>
+  <string name="custom_server_error_official_available">Το The default server είναι ο επίσημος διακομιστής. Κλείστε αυτό το παράθυρο διαλόγου και επιλέξτε «Χρήση επίσημου διακομιστή» για να επιστρέψετε.</string>
   <string name="custom_server_error_connection">Δεν ήταν δυνατή η πρόσβαση στο endpoint ανακάλυψης. Ελέγξτε το URL και τη διαθεσιμότητα του διακομιστή.</string>
   <string name="custom_server_error_http">Το endpoint ανακάλυψης επέστρεψε HTTP %1$d.</string>
   <string name="custom_server_error_response_too_large">Το έγγραφο ανακάλυψης είναι μεγαλύτερο από το επιτρεπόμενο.</string>
@@ -2486,7 +2486,7 @@
   <string name="cd_trailer_controls">Χειριστήρια τρέιλερ</string>
   <string name="cd_seek_bar">Γραμμή προόδου αναπαραγωγής</string>
   <string name="cd_unlink">Αποσύνδεση</string>
-  <string name="cd_nuvio_logo">NuvioTV</string>
+  <string name="cd_nuvio_logo">StreamBridge TV</string>
   <string name="cd_trakt_logo">Λογότυπο Trakt</string>
   <string name="cd_trakt_qr">QR ενεργοποίησης Trakt</string>
   <string name="cd_imdb">IMDb</string>
@@ -2497,7 +2497,7 @@
   <string name="cd_expand">Ανάπτυξη %1$s</string>
   <string name="cd_collapse">Σύμπτυξη %1$s</string>
   <string name="cd_qr_login">Κωδικός σύνδεσης QR</string>
-  <string name="cd_nuvio">Nuvio</string>
+  <string name="cd_nuvio">StreamBridge TV</string>
   <!-- Debug -->
   <string name="debug_signin_success">Η σύνδεση ολοκληρώθηκε με επιτυχία</string>
   <string name="debug_generate_description">Δημιουργήθηκε δοκιμαστικά στοιχείο %1$s #%2$d</string>

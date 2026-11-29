@@ -66,6 +66,7 @@ import com.nuvio.tv.core.cloud.TorboxCloudLibraryPosterUrl
 import com.nuvio.tv.core.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
 
+private const val StreamBridgeRepositoryUrl = "https://github.com/sascio/StreamBridgeTV"
 private const val NuvioRepositoryUrl = "https://github.com/NuvioMedia/NuvioTV"
 private const val TmdbUrl = "https://www.themoviedb.org"
 private const val TraktUrl = "https://trakt.tv"
@@ -176,10 +177,12 @@ private fun LicensesAttributionsDetailsPanel(
                 AttributionSection(
                     title = stringResource(R.string.licenses_attributions_section_app)
                 ) {
-                    AttributionDetailRow(
-                        item = appLicenseItem(),
-                        modifier = Modifier.focusRequester(firstFocusRequester)
-                    )
+                    appLicenseItems().forEachIndexed { index, item ->
+                        AttributionDetailRow(
+                            item = item,
+                            modifier = if (index == 0) Modifier.focusRequester(firstFocusRequester) else Modifier
+                        )
+                    }
                 }
 
                 AttributionSection(
@@ -351,10 +354,17 @@ private fun rememberUrlSvgPainter(url: String): Painter {
 }
 
 @Composable
-private fun appLicenseItem() = LicenseAttributionItem(
-    title = stringResource(R.string.licenses_attributions_nuvio_title),
-    body = stringResource(R.string.licenses_attributions_nuvio_body),
-    url = NuvioRepositoryUrl
+private fun appLicenseItems() = listOf(
+    LicenseAttributionItem(
+        title = stringResource(R.string.licenses_attributions_nuvio_title),
+        body = stringResource(R.string.licenses_attributions_nuvio_body),
+        url = StreamBridgeRepositoryUrl
+    ),
+    LicenseAttributionItem(
+        title = stringResource(R.string.licenses_attributions_upstream_title),
+        body = stringResource(R.string.licenses_attributions_upstream_body),
+        url = NuvioRepositoryUrl
+    )
 )
 
 @Composable

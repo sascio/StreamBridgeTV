@@ -16,9 +16,25 @@ class DeepLinkParserTest {
 
     @Test
     fun parsesPartyInviteDeepLink() {
+        assertEquals(AppDeepLink.Party("ABC234"), DeepLinkParser.parse("streambridge://party/abc234"))
+        assertEquals(AppDeepLink.Party("ABC234"), DeepLinkParser.parse("streambridge://party?code=ABC-234"))
+        assertEquals(AppDeepLink.Party("ABC234"), DeepLinkParser.parse("https://streambridgeapp.pages.dev/party/abc234"))
         assertEquals(AppDeepLink.Party("ABC234"), DeepLinkParser.parse("nuvio://party/abc234"))
         assertEquals(AppDeepLink.Party("ABC234"), DeepLinkParser.parse("nuvio://party?code=ABC-234"))
+        assertNull(DeepLinkParser.parse("streambridge://party/ABC10"))
         assertNull(DeepLinkParser.parse("nuvio://party/ABC10"))
+    }
+
+    @Test
+    fun parsesStreamBridgeMetaAndAddonDeepLinks() {
+        assertEquals(
+            AppDeepLink.Meta(type = "series", id = "tt0944947"),
+            DeepLinkParser.parse("streambridge://meta?type=series&id=tt0944947")
+        )
+        assertEquals(
+            AppDeepLink.AddonInstall("https://free.nebulapro.xyz/sports/i/free/manifest.json"),
+            DeepLinkParser.parse("streambridge://free.nebulapro.xyz/sports/i/free/manifest.json")
+        )
     }
 
     @Test

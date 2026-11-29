@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Nézés folytatása</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Filmek</string>
@@ -442,7 +442,7 @@
     <string name="licenses_attributions_section_ui">FELÜLETI KÖNYVTÁRAK</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Háttérelmosáshoz használjuk. Készítette Chris Banes. Apache License 2.0 alatt érhető el.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">A forráskód és a licencfeltételek elérhetők a projekt tárolójában. Licenc: GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">A Nuvio a TMDB API-t használja a filmek és TV-műsorok metaadataihoz, borítóképeihez, előzeteseihez, stáblistáihoz, gyártási adataihoz, gyűjteményeihez és ajánlásaihoz. Ez a termék a TMDB API-t használja, de a TMDB nem hagyta jóvá és nem tanúsította.</string>
@@ -1584,7 +1584,7 @@
     <string name="trakt_watch_progress_dialog_title">Megtekintési előrehaladás</string>
     <string name="trakt_watch_progress_dialog_subtitle">Válaszd ki, hogy a lejátszás folytatásához és a Nézés folytatása sorhoz a Trakt vagy a Nuvio Sync adatait használja-e az alkalmazás. A Trakt-scrobbling (lejátszáskövetés) eközben aktív marad.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">Könyvtár forrása</string>
     <string name="trakt_library_source_subtitle">Válaszd ki, melyik forrásból olvassa a Nuvio a Könyvtáradat</string>
     <string name="trakt_library_source_dialog_title">Könyvtár forrása</string>
@@ -2222,7 +2222,7 @@
     <string name="library_delete_subtitle">Ez eltávolítja a listát és annak minden elemét a Traktról.</string>
     <string name="library_delete_confirm">Törlés</string>
     <string name="library_source_local">HELYI</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Mentett</string>
     <string name="library_source_cloud">Felhő</string>
@@ -2339,8 +2339,8 @@
     <string name="official_server_description">Kijelentkezel az egyéni szerverről, és az alkalmazás a hivatalos szolgáltatással indul újra.</string>
     <string name="official_server_action">Hivatalos szerver használata</string>
     <string name="custom_server_error_invalid_url">Adj meg egy érvényes HTTP vagy HTTPS Backend URL-t.</string>
-    <string name="custom_server_error_official_active">Az api.nuvio.tv a hivatalos szerver, és már ez van kiválasztva.</string>
-    <string name="custom_server_error_official_available">Az api.nuvio.tv a hivatalos szerver. Zárd be ezt az ablakot, és a visszaváltáshoz válaszd a Hivatalos szerver használata lehetőséget.</string>
+    <string name="custom_server_error_official_active">Az The default server a hivatalos szerver, és már ez van kiválasztva.</string>
+    <string name="custom_server_error_official_available">Az The default server a hivatalos szerver. Zárd be ezt az ablakot, és a visszaváltáshoz válaszd a Hivatalos szerver használata lehetőséget.</string>
     <string name="custom_server_error_connection">Nem sikerült elérni a felderítési végpontot. Ellenőrizd az URL-t és a szerver elérhetőségét.</string>
     <string name="custom_server_error_http">A felderítési végpont HTTP %1$d választ adott.</string>
     <string name="custom_server_error_response_too_large">A felderítési dokumentum nagyobb a megengedettnél.</string>
@@ -2665,7 +2665,7 @@
     <string name="cd_trailer_controls">Előzetes vezérlői</string>
     <string name="cd_seek_bar">Lejátszási pozíció csúszkája</string>
     <string name="cd_unlink">Leválasztás</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Trakt logó</string>
     <string name="cd_trakt_qr">Trakt aktivációs QR-kód</string>
     <string name="cd_imdb">IMDb</string>
@@ -2677,7 +2677,7 @@
     <string name="cd_expand">Kibontás: %1$s</string>
     <string name="cd_collapse">Összecsukás: %1$s</string>
     <string name="cd_qr_login">QR-kódos bejelentkezés</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">Sikeres bejelentkezés</string>
     <string name="debug_generate_description">Debug-generált %1$s elem #%2$d</string>

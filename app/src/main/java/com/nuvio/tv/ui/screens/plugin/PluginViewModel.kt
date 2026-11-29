@@ -11,6 +11,8 @@ import com.nuvio.tv.core.qr.QrCodeGenerator
 import com.nuvio.tv.core.server.DeviceIpAddress
 import com.nuvio.tv.core.server.RepositoryConfigServer
 import com.nuvio.tv.core.util.readAppLogoBytes
+import com.nuvio.tv.domain.model.PluginRepository
+import com.nuvio.tv.domain.model.RepositoryType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,7 +98,28 @@ class PluginViewModel @Inject constructor(
             PluginUiEvent.RejectPendingRepoChange -> rejectPendingRepoChange()
             PluginUiEvent.ConfirmPendingScraperEnable -> confirmPendingScraperEnable()
             PluginUiEvent.DismissPendingScraperEnable -> dismissPendingScraperEnable()
+            is PluginUiEvent.RequestAuthorizeRepository -> requestAuthorizeRepository(event.repoId)
+            is PluginUiEvent.ConfirmAuthorizeRepository -> confirmAuthorizeRepository(event.repoId)
+            PluginUiEvent.DismissAuthorizeRepository -> _uiState.update { it.copy(pendingExternalRepoTrust = null) }
+            is PluginUiEvent.RevokeRepositoryTrust -> revokeRepositoryTrust(event.repoId)
         }
+    }
+
+    private fun promptTrustIfNeeded(repo: PluginRepository): Boolean {
+        if (repo.type == RepositoryType.EXTERNAL_DEX && !repo.trusted) {
+            _uiState.update {
+                it.copy(
+                    pendingExternalRepoTrust = PendingExternalRepoTrustInfo(
+                        repoId = repo.id,
+                        repoName = repo.name,
+                        repoUrl = repo.url,
+                        pluginCount = repo.scraperCount
+                    )
+                )
+            }
+            return true
+        }
+        return false
     }
 
     private fun addRepository(url: String) {
@@ -112,14 +135,19 @@ class PluginViewModel @Inject constructor(
 
             result.fold(
                 onSuccess = { repo ->
+                    val needsTrust = promptTrustIfNeeded(repo)
                     _uiState.update {
                         it.copy(
                             isAddingRepo = false,
-                            successMessage = context.getString(
-                                R.string.plugin_repo_added_with_providers,
-                                repo.name,
-                                repo.scraperCount
-                            )
+                            successMessage = if (needsTrust) {
+                                context.getString(R.string.plugin_external_trust_required_msg, repo.name)
+                            } else {
+                                context.getString(
+                                    R.string.plugin_repo_added_with_providers,
+                                    repo.name,
+                                    repo.scraperCount
+                                )
+                            }
                         )
                     }
                 },
@@ -128,6 +156,62 @@ class PluginViewModel @Inject constructor(
                         it.copy(
                             isAddingRepo = false,
                             errorMessage = context.getString(R.string.plugin_error_add_repo, e.message ?: "")
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    private fun requestAuthorizeRepository(repoId: String) {
+        val repo = _uiState.value.repositories.firstOrNull { it.id == repoId } ?: return
+        promptTrustIfNeeded(repo)
+    }
+
+    private fun confirmAuthorizeRepository(repoId: String) {
+        val repo = _uiState.value.repositories.firstOrNull { it.id == repoId }
+        _uiState.update { it.copy(pendingExternalRepoTrust = null, isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            pluginManager.authorizeExternalRepository(repoId).fold(
+                onSuccess = {
+                    val repoName = repo?.name ?: _uiState.value.repositories.firstOrNull { it.id == repoId }?.name.orEmpty()
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            successMessage = context.getString(R.string.plugin_repo_authorized, repoName)
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = context.getString(R.string.plugin_error_authorize, e.message ?: "")
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    private fun revokeRepositoryTrust(repoId: String) {
+        val repoName = _uiState.value.repositories.firstOrNull { it.id == repoId }?.name.orEmpty()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            pluginManager.revokeExternalRepository(repoId).fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            successMessage = context.getString(R.string.plugin_repo_trust_revoked, repoName)
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = e.message ?: context.getString(R.string.error_unknown)
                         )
                     }
                 }
@@ -149,6 +233,10 @@ class PluginViewModel @Inject constructor(
     }
 
     private fun refreshRepository(repoId: String) {
+        val repo = _uiState.value.repositories.firstOrNull { it.id == repoId }
+        if (repo != null && promptTrustIfNeeded(repo)) {
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -177,6 +265,12 @@ class PluginViewModel @Inject constructor(
 
     private fun toggleScraper(scraperId: String, enabled: Boolean) {
         val scraper = _uiState.value.scrapers.firstOrNull { it.id == scraperId }
+        if (enabled && scraper != null) {
+            val repo = _uiState.value.repositories.firstOrNull { it.id == scraper.repositoryId }
+            if (repo != null && promptTrustIfNeeded(repo)) {
+                return
+            }
+        }
         if (enabled && scraper != null && PluginSafety.isVideoEasyScraper(scraper.id, scraper.name, scraper.filename)) {
             _uiState.update {
                 it.copy(
@@ -195,6 +289,12 @@ class PluginViewModel @Inject constructor(
     }
 
     private fun toggleAllScrapersForRepo(repoId: String, enabled: Boolean) {
+        if (enabled) {
+            val repo = _uiState.value.repositories.firstOrNull { it.id == repoId }
+            if (repo != null && promptTrustIfNeeded(repo)) {
+                return
+            }
+        }
         viewModelScope.launch {
             pluginManager.toggleAllScrapersForRepo(repoId, enabled)
         }
@@ -355,8 +455,13 @@ class PluginViewModel @Inject constructor(
         _uiState.update { it.copy(pendingRepoChange = pending.copy(isApplying = true)) }
 
         viewModelScope.launch {
+            var firstUntrustedExternal: PluginRepository? = null
             for (url in pending.addedUrls) {
-                pluginManager.addRepository(url)
+                pluginManager.addRepository(url).onSuccess { repo ->
+                    if (firstUntrustedExternal == null && repo.type == RepositoryType.EXTERNAL_DEX && !repo.trusted) {
+                        firstUntrustedExternal = repo
+                    }
+                }
             }
 
             val currentRepos = _uiState.value.repositories
@@ -381,6 +486,7 @@ class PluginViewModel @Inject constructor(
                     serverUrl = null
                 )
             }
+            firstUntrustedExternal?.let { promptTrustIfNeeded(it) }
         }
     }
 

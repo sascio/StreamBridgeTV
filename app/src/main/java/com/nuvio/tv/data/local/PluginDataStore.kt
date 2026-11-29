@@ -81,6 +81,7 @@ class PluginDataStore @Inject constructor(
     private val groupStreamsByRepositoryKey = booleanPreferencesKey(GROUP_STREAMS_BY_REPOSITORY)
     private val pluginProviderPlaysKey = stringPreferencesKey("plugin_provider_plays")
     private val scraperSettingsKey = stringPreferencesKey("scraper_settings")
+    private val trustedExternalRepoUrlsKey = stringPreferencesKey("trusted_external_repo_urls")
     private val pluginProviderPlaysAdapter = moshi.adapter<List<String>>(
         Types.newParameterizedType(List::class.java, String::class.java)
     )
@@ -307,6 +308,30 @@ class PluginDataStore @Inject constructor(
             pluginProviderPlaysAdapter.fromJson(json).orEmpty()
         } catch (_: Exception) {
             emptyList()
+        }
+    }
+
+    val trustedExternalRepoUrls: Flow<Set<String>> = profileState { pid ->
+        factory.get(pid, FEATURE).data.map { prefs ->
+            prefs[trustedExternalRepoUrlsKey]?.let { json ->
+                try {
+                    pluginProviderPlaysAdapter.fromJson(json)?.toSet() ?: emptySet()
+                } catch (_: Exception) {
+                    emptySet()
+                }
+            } ?: emptySet()
+        }
+    }
+
+    suspend fun setExternalRepoTrusted(normalizedUrl: String, trusted: Boolean) {
+        if (sharedPluginWriteBlocked()) return
+        val key = normalizedUrl.trim().lowercase()
+        if (key.isBlank()) return
+        val current = trustedExternalRepoUrls.first().toMutableSet()
+        if (trusted) current.add(key) else current.remove(key)
+        val json = pluginProviderPlaysAdapter.toJson(current.sorted())
+        store().edit { prefs ->
+            prefs[trustedExternalRepoUrlsKey] = json
         }
     }
 }

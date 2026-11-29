@@ -100,6 +100,9 @@ class AccountViewModel @Inject constructor(
     val usesEmailPasswordLogin: Boolean
         get() = serverConfiguration.isCustom && serverConfiguration.capabilities.emailPasswordAuth
 
+    val isBackendConfigured: Boolean
+        get() = serverConfiguration.isConfigured
+
     init {
         observeAuthState()
         observeProfileNames()
@@ -276,6 +279,25 @@ class AccountViewModel @Inject constructor(
 
     fun startQrLogin() {
         viewModelScope.launch {
+            if (!serverConfiguration.isConfigured) {
+                finishActiveQrDiagnostics(status = "cancelled", reason = "backend_not_configured")
+                cancelQrLoginPolling()
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = context.getString(R.string.account_error_backend_not_configured),
+                        qrLoginCode = null,
+                        qrLoginUserCode = null,
+                        qrLoginUrl = null,
+                        qrLoginVerificationUri = null,
+                        qrLoginNonce = null,
+                        qrLoginBitmap = null,
+                        qrLoginStatus = null,
+                        qrLoginExpiresAtMillis = null
+                    )
+                }
+                return@launch
+            }
             val traceId = qrLoginTraceCounter.incrementAndGet()
             val startedAtMs = SystemClock.elapsedRealtime()
             finishActiveQrDiagnostics(status = "cancelled", reason = "qr_login_replaced")
@@ -623,6 +645,7 @@ class AccountViewModel @Inject constructor(
             message.contains("connection refused") || message.contains("connect failed") -> R.string.account_error_connection_refused
 
             // Auth state
+            message.contains("not configured") -> R.string.account_error_backend_not_configured
             message.contains("not authenticated") -> R.string.account_error_not_authenticated
 
             // Supabase HTTP errors (e.g. 404 for missing RPC, 400 for bad params)

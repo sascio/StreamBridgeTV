@@ -57,12 +57,15 @@ object SupabaseModule {
     fun provideSupabaseClient(
         serverConfiguration: ServerConfiguration
     ): SupabaseClient = runBlocking(Dispatchers.IO) {
-        val userAgent = "NuvioTV/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
+        val isConfigured = serverConfiguration.isConfigured
+        val effectiveUrl = if (isConfigured) serverConfiguration.backendUrl else UNCONFIGURED_SUPABASE_URL
+        val effectiveKey = if (isConfigured) serverConfiguration.publishableKey else UNCONFIGURED_SUPABASE_KEY
+        val userAgent = "StreamBridgeTV/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
         val rateLimitCoordinator = BackendRateLimitCoordinator()
         lateinit var client: SupabaseClient
         client = createSupabaseClient(
-            supabaseUrl = serverConfiguration.backendUrl,
-            supabaseKey = serverConfiguration.publishableKey
+            supabaseUrl = effectiveUrl,
+            supabaseKey = effectiveKey
         ) {
             httpConfig {
                 install(BackendRateLimitPlugin) {
@@ -111,15 +114,15 @@ object SupabaseModule {
                 }
             }
             install(Auth) {
-                alwaysAutoRefresh = true
-                autoLoadFromStorage = true
-                autoSaveToStorage = true
+                alwaysAutoRefresh = isConfigured
+                autoLoadFromStorage = isConfigured
+                autoSaveToStorage = isConfigured
                 enableLifecycleCallbacks = false
             }
             install(Postgrest)
             install(Storage)
             install(Realtime) {
-                customUrl = realtimeUrl(serverConfiguration.backendUrl)
+                customUrl = realtimeUrl(effectiveUrl)
                 reconnectDelay = 3.seconds
                 websocketFactory = RealtimeSocketFactory { url ->
                     KtorRealtimeWebsocketFactory(client.httpClient.httpClient).create(url)
@@ -128,6 +131,9 @@ object SupabaseModule {
         }
         client
     }
+
+    private const val UNCONFIGURED_SUPABASE_URL = "https://unconfigured.invalid"
+    private const val UNCONFIGURED_SUPABASE_KEY = "unconfigured-publishable-key"
 
 
     @Provides

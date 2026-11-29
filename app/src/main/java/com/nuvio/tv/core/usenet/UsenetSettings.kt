@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * How Nuvio names itself to indexers and NZB servers, like the app's other HTTP requests.
+ * How StreamBridge TV names itself to indexers and NZB servers, like the app's other HTTP requests.
  * Built from the installed version, so it follows every update.
  */
-internal val NUVIO_USER_AGENT = "Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
+internal val NUVIO_USER_AGENT = "StreamBridgeTV/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
 
 internal const val USER_AGENT = "User-Agent"
 

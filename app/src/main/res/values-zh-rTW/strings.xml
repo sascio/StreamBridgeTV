@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">繼續觀看</string>
     <string name="type_movie">電影</string>
     <string name="type_movies">電影</string>
@@ -422,7 +422,7 @@
     <string name="licenses_attributions_section_ui">UI 函式庫</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">用於背景模糊效果。由 Chris Banes 建立。基於 Apache License, Version 2.0 授權。</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">原始碼和授權條款可在專案倉庫中取得。基於 GNU General Public License v3.0 授權。</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio 使用 TMDB API 獲取電影和電視節目的中繼資料、美術圖、預告片、演員、製作細節、收藏和推薦內容。本產品使用 TMDB API，但未經 TMDB 認可或認證。</string>
@@ -1409,7 +1409,7 @@
     <string name="trakt_watch_progress_dialog_title">觀看進度</string>
     <string name="trakt_watch_progress_dialog_subtitle">選擇繼續播放和繼續觀看應使用 Trakt 還是 Nuvio Sync，同時 Trakt 記錄保持啟用。</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">媒體庫來源</string>
     <string name="trakt_library_source_subtitle">選擇 Nuvio 從哪裡讀取您的媒體庫</string>
     <string name="trakt_library_source_dialog_title">媒體庫來源</string>
@@ -1999,7 +1999,7 @@
     <string name="library_delete_subtitle">這將從 Trakt 移除該清單及其所有項目。</string>
     <string name="library_delete_confirm">刪除</string>
     <string name="library_source_local">本地</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">已儲存</string>
     <string name="library_source_cloud">雲端</string>
@@ -2112,8 +2112,8 @@
     <string name="official_server_description">您將登出自訂伺服器，應用程式將重新啟動並連線到官方服務。</string>
     <string name="official_server_action">使用官方伺服器</string>
     <string name="custom_server_error_invalid_url">請輸入有效的 HTTP 或 HTTPS 後端網址。</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv 是官方伺服器，且已被選取。</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv 是官方伺服器。關閉此對話框並選擇「使用官方伺服器」以切換回去。</string>
+    <string name="custom_server_error_official_active">The default server 是官方伺服器，且已被選取。</string>
+    <string name="custom_server_error_official_available">The default server 是官方伺服器。關閉此對話框並選擇「使用官方伺服器」以切換回去。</string>
     <string name="custom_server_error_connection">無法存取探索端點。請檢查網址和伺服器可用性。</string>
     <string name="custom_server_error_http">探索端點回傳 HTTP %1$d。</string>
     <string name="custom_server_error_response_too_large">探索文件超出允許的大小。</string>
@@ -2419,7 +2419,7 @@
     <string name="cd_preview">預覽</string>
     <string name="cd_test">測試</string>
     <string name="cd_unlink">取消連結</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Trakt 標誌</string>
     <string name="cd_trakt_qr">Trakt 啟用 QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -2431,7 +2431,7 @@
     <string name="cd_expand">展開 %1$s</string>
     <string name="cd_collapse">摺疊 %1$s</string>
     <string name="cd_qr_login">QR 碼登入</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">登入成功</string>
     <string name="debug_generate_description">除錯產生的 %1$s 項目 #%2$d</string>

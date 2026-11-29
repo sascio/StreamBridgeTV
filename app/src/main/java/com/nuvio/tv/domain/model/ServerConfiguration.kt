@@ -22,6 +22,11 @@ data class ServerConfiguration(
     val isSecure: Boolean
         get() = backendUrl.startsWith("https://", ignoreCase = true)
 
+    val isConfigured: Boolean
+        get() = backendUrl.isNotBlank() &&
+            publishableKey.isNotBlank() &&
+            !backendUrl.contains("unconfigured.invalid", ignoreCase = true)
+
     val isPublicHost: Boolean
         get() = isPublicServerHost(backendUrl)
 }

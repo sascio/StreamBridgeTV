@@ -1,7 +1,10 @@
 package com.nuvio.tv.data.repository
 
 import android.content.Context
+import com.nuvio.tv.data.remote.api.GitHubReleaseApi
 import com.nuvio.tv.data.remote.api.UniqueContributionsApi
+import com.nuvio.tv.data.remote.dto.GitHubContributorDto
+import com.nuvio.tv.data.remote.dto.GitHubReleaseDto
 import com.nuvio.tv.data.remote.dto.UniqueContributionsResponseDto
 import com.nuvio.tv.data.remote.dto.UniqueContributorDto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -123,6 +126,31 @@ class GitHubContributorsRepositoryTest {
         assertTrue(result.isFailure)
     }
 
+    @Test
+    fun `falls back to github contributors api when unique contributions base url is blank`() = runTest {
+        val repository = GitHubContributorsRepository(
+            appContext = context,
+            contributionsApi = FakeUniqueContributionsApi(
+                uniqueContributions = Response.success(UniqueContributionsResponseDto())
+            ),
+            contributionsBaseUrl = "",
+            gitHubReleaseApi = FakeGitHubReleaseApi(
+                contributorsResponse = Response.success(
+                    listOf(
+                        GitHubContributorDto(login = "alice", contributions = 8, type = "User", htmlUrl = "https://github.com/alice"),
+                        GitHubContributorDto(login = "dependabot[bot]", contributions = 99, type = "Bot"),
+                        GitHubContributorDto(login = "bob", contributions = 12, type = "User", htmlUrl = "https://github.com/bob")
+                    )
+                )
+            )
+        )
+
+        val contributors = repository.getContributors().getOrThrow()
+
+        assertEquals(listOf("bob", "alice"), contributors.map { it.name })
+        assertEquals(listOf(12, 8), contributors.map { it.totalContributions })
+    }
+
     private fun contributor(
         name: String,
         total: Int,
@@ -155,5 +183,18 @@ class GitHubContributorsRepositoryTest {
         override suspend fun getUniqueContributions(): Response<UniqueContributionsResponseDto> {
             return uniqueContributions
         }
+    }
+
+    private class FakeGitHubReleaseApi(
+        private val contributorsResponse: Response<List<GitHubContributorDto>>
+    ) : GitHubReleaseApi {
+        override suspend fun getLatestRelease(owner: String, repo: String): Response<GitHubReleaseDto> =
+            throw UnsupportedOperationException()
+
+        override suspend fun getReleases(owner: String, repo: String, perPage: Int): Response<List<GitHubReleaseDto>> =
+            throw UnsupportedOperationException()
+
+        override suspend fun getContributors(owner: String, repo: String): Response<List<GitHubContributorDto>> =
+            contributorsResponse
     }
 }

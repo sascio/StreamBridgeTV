@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Continuar a ver</string>
     <string name="type_movie">Filme</string>
     <string name="type_movies">Filmes</string>
@@ -443,7 +443,7 @@
     <string name="licenses_attributions_section_ui">BIBLIOTECAS DE INTERFACE</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Usado para efeitos de desfocagem de fundo. Criado por Chris Banes. Licenciado sob a Licença Apache, Versão 2.0.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">O código-fonte e os termos da licença estão disponíveis no repositório do projeto. Licenciado sob a GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">O Nuvio usa a API do TMDB para metadados de filmes e séries, grafismo, trailers, elenco, detalhes de produção, coleções e recomendações. Este produto usa a API do TMDB, mas não é aprovado nem certificado pelo TMDB.</string>
@@ -2228,7 +2228,7 @@
     <string name="library_delete_subtitle">Isto remove a lista e todos os seus itens do Trakt.</string>
     <string name="library_delete_confirm">Eliminar</string>
     <string name="library_source_local">LOCAL</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Guardado</string>
     <string name="library_source_cloud">Nuvem</string>
@@ -2345,8 +2345,8 @@
     <string name="official_server_description">A tua sessão no servidor personalizado será terminada e a aplicação será reiniciada com o serviço oficial.</string>
     <string name="official_server_action">Usar servidor oficial</string>
     <string name="custom_server_error_invalid_url">Introduz um URL de backend HTTP ou HTTPS válido.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv é o servidor oficial e já está selecionado.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv é o servidor oficial. Fecha este diálogo e escolhe Usar servidor oficial para voltar a mudar.</string>
+    <string name="custom_server_error_official_active">The default server é o servidor oficial e já está selecionado.</string>
+    <string name="custom_server_error_official_available">The default server é o servidor oficial. Fecha este diálogo e escolhe Usar servidor oficial para voltar a mudar.</string>
     <string name="custom_server_error_connection">Não foi possível aceder ao ponto final de descoberta. Verifica o URL e a disponibilidade do servidor.</string>
     <string name="custom_server_error_http">O ponto final de descoberta devolveu HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">O documento de descoberta é maior do que o permitido.</string>
@@ -2671,7 +2671,7 @@
     <string name="cd_trailer_controls">Controlos do trailer</string>
     <string name="cd_seek_bar">Barra de progresso</string>
     <string name="cd_unlink">Desligar</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Logótipo do Trakt</string>
     <string name="cd_trakt_qr">QR de ativação do Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2683,7 +2683,7 @@
     <string name="cd_expand">Expandir %1$s</string>
     <string name="cd_collapse">Recolher %1$s</string>
     <string name="cd_qr_login">Código de início de sessão por QR</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">Sessão iniciada com sucesso</string>
     <string name="debug_generate_description">Item %1$s #%2$d gerado por depuração</string>

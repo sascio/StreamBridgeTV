@@ -1,5 +1,5 @@
 <resources>
-<string name="app_name">Nuvio</string>
+<string name="app_name">StreamBridge TV</string>
 <string name="tv_channel_continue_watching">Continua a guardare</string>
 <string name="type_movie">Film</string>
 <string name="type_movies">Film</string>
@@ -394,7 +394,7 @@
 <string name="licenses_attributions_section_app">LICENZA APP</string>
 <string name="licenses_attributions_section_data">DATI E SERVIZI</string>
 <string name="licenses_attributions_section_playback">LICENZE DI RIPRODUZIONE ANDROID</string>
-<string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+<string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
 <string name="licenses_attributions_nuvio_body">Il codice sorgente e i termini della licenza sono disponibili nel repository del progetto. Distribuito sotto licenza GNU General Public License v3.0.</string>
 <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
 <string name="licenses_attributions_tmdb_body">Nuvio utilizza l\'API di TMDB per metadati di film e serie TV, locandine, trailer, cast, dettagli di produzione, collezioni e raccomandazioni. Questo prodotto utilizza l\'API di TMDB ma non è approvato o certificato da TMDB.</string>
@@ -1323,7 +1323,7 @@
 <string name="trakt_watch_progress_dialog_title">Avanzamento visione</string>
 <string name="trakt_watch_progress_dialog_subtitle">Scegli se Riprendi e Continua a guardare devono usare Trakt o Nuvio Sync, mantenendo attivo lo scrobble su Trakt.</string>
 <string name="trakt_watch_progress_source_trakt">Trakt</string>
-<string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+<string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
 <string name="trakt_library_source_title">Sorgente libreria</string>
 <string name="trakt_library_source_subtitle">Scegli quale libreria usare per salvare e visualizzare la tua collezione</string>
 <string name="trakt_library_source_dialog_title">Sorgente libreria</string>
@@ -1911,7 +1911,7 @@
 <string name="library_delete_subtitle">Questo rimuoverà la lista e tutti gli elementi da Trakt.</string>
 <string name="library_delete_confirm">Elimina</string>
 <string name="library_source_local">LOCALE</string>
-<string name="library_source_nuvio">NUVIO</string>
+<string name="library_source_nuvio">STREAMBRIDGE</string>
 <string name="library_source_trakt">TRAKT</string>
 <string name="library_source_saved">Salvati</string>
 <string name="library_source_cloud">Cloud</string>
@@ -2024,8 +2024,8 @@
 <string name="official_server_description">Verrai disconnesso dal server personalizzato e l\'app si riavvierà con il servizio ufficiale.</string>
 <string name="official_server_action">Usa il server ufficiale</string>
 <string name="custom_server_error_invalid_url">Inserisci un URL Backend HTTP o HTTPS valido.</string>
-<string name="custom_server_error_official_active">api.nuvio.tv è il server ufficiale ed è già selezionato.</string>
-<string name="custom_server_error_official_available">api.nuvio.tv è il server ufficiale. Chiudi questa finestra e scegli Usa il server ufficiale per tornare indietro.</string>
+<string name="custom_server_error_official_active">The default server è il server ufficiale ed è già selezionato.</string>
+<string name="custom_server_error_official_available">The default server è il server ufficiale. Chiudi questa finestra e scegli Usa il server ufficiale per tornare indietro.</string>
 <string name="custom_server_error_connection">Impossibile raggiungere l\'endpoint di discovery. Controlla l\'URL e la disponibilità del server.</string>
 <string name="custom_server_error_http">L\'endpoint di discovery ha restituito HTTP %1$d.</string>
 <string name="custom_server_error_response_too_large">Il documento di discovery è più grande del consentito.</string>
@@ -2331,7 +2331,7 @@
 <string name="cd_preview">Anteprima</string>
 <string name="cd_test">Test</string>
 <string name="cd_unlink">Scollega</string>
-<string name="cd_nuvio_logo">NuvioTV</string>
+<string name="cd_nuvio_logo">StreamBridge TV</string>
 <string name="cd_trakt_logo">Logo Trakt</string>
 <string name="cd_trakt_qr">QR attivazione Trakt</string>
 <string name="cd_imdb">IMDb</string>
@@ -2343,7 +2343,7 @@
 <string name="cd_expand">Espandi %1$s</string>
 <string name="cd_collapse">Riduci %1$s</string>
 <string name="cd_qr_login">Codice QR login</string>
-<string name="cd_nuvio">Nuvio</string>
+<string name="cd_nuvio">StreamBridge TV</string>
 
 <string name="debug_signin_success">Accesso eseguito correttamente</string>
 <string name="debug_generate_description">Debug-generato %1$s elemento #%2$d</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Vazhdo shikimin</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Filma</string>
@@ -359,7 +359,7 @@
     <string name="licenses_attributions_section_app">LICENCA E APLIKACIONIT</string>
     <string name="licenses_attributions_section_data">TË DHËNAT DHE SHËRBIMET</string>
     <string name="licenses_attributions_section_playback">LICENCAT E RIPRODHIMIT ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Kodi burimor dhe kushtet e licencës janë të disponueshme në depon e projektit. Licencuar sipas GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio përdor API-në TMDB për metadata të filmave dhe serialeve, grafika, trailera, aktorë, detaje produksioni, koleksione dhe rekomandime. Ky produkt përdor API-në TMDB, por nuk mbështetet ose certifikohet nga TMDB.</string>
@@ -1232,7 +1232,7 @@
     <string name="trakt_watch_progress_dialog_title">Progresi i shikimit</string>
     <string name="trakt_watch_progress_dialog_subtitle">Zgjidh nëse vazhdimi dhe Vazhdo shikimin duhet të përdorin Trakt ose Nuvio Sync ndërsa scrobbling i Trakt mbetet aktiv.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">Burimi i bibliotekës</string>
     <string name="trakt_library_source_subtitle">Zgjidh cilin burim lexon Nuvio për Bibliotekën tënde</string>
     <string name="trakt_library_source_dialog_title">Burimi i bibliotekës</string>
@@ -1751,7 +1751,7 @@
     <string name="library_delete_subtitle">Kjo heq listën dhe të gjithë artikujt e saj nga Trakt.</string>
     <string name="library_delete_confirm">Fshi</string>
     <string name="library_source_local">LOKAL</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Ruajtur</string>
     <string name="library_source_cloud">Cloud</string>
@@ -1861,8 +1861,8 @@
     <string name="official_server_description">Do të dilni nga serveri i personalizuar dhe aplikacioni do të riniset me shërbimin zyrtar.</string>
     <string name="official_server_action">Përdor serverin zyrtar</string>
     <string name="custom_server_error_invalid_url">Shkruaj një URL Backend-i HTTP ose HTTPS të vlefshme.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv është serveri zyrtar dhe është tashmë i zgjedhur.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv është serveri zyrtar. Mbyll këtë dialog dhe zgjidh Përdor serverin zyrtar për t’u kthyer.</string>
+    <string name="custom_server_error_official_active">The default server është serveri zyrtar dhe është tashmë i zgjedhur.</string>
+    <string name="custom_server_error_official_available">The default server është serveri zyrtar. Mbyll këtë dialog dhe zgjidh Përdor serverin zyrtar për t’u kthyer.</string>
     <string name="custom_server_error_connection">Nuk mund të arrihej endpoint-i i zbulimit. Kontrollo URL-në dhe disponueshmërinë e serverit.</string>
     <string name="custom_server_error_http">Endpoint-i i zbulimit ktheu HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Dokumenti i zbulimit është më i madh se sa lejohet.</string>
@@ -2131,7 +2131,7 @@
     <string name="cd_preview">Pamje paraprake</string>
     <string name="cd_test">Testo</string>
     <string name="cd_unlink">Shkëput</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Logoja e Trakt</string>
     <string name="cd_trakt_qr">QR-ja e aktivizimit Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2143,7 +2143,7 @@
     <string name="cd_expand">Zgjero %1$s</string>
     <string name="cd_collapse">Palos %1$s</string>
     <string name="cd_qr_login">Kodi i hyrjes QR</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
     <string name="debug_signin_success">U kyçët me sukses</string>
     <string name="debug_generate_description">Artikulli %1$s #%2$d i gjeneruar për debug</string>
     <string name="debug_generate_result_failed">Dështoi: %1$s</string>

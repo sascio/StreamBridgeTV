@@ -3,6 +3,7 @@ package com.nuvio.tv.data.repository
 import com.nuvio.tv.data.remote.api.SupportersApi
 import com.nuvio.tv.domain.model.MemberTier
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 
 data class SupporterMember(
@@ -16,10 +17,15 @@ data class SupporterMember(
 @Singleton
 class SupportersRepository @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
-    private val supportersApi: SupportersApi
+    private val supportersApi: SupportersApi,
+    @param:Named("supportersApiBaseUrl") private val supportersBaseUrl: String = "https://configured.invalid/"
 ) {
 
     suspend fun getSupporters(): Result<List<SupporterMember>> = runCatching {
+        if (supportersBaseUrl.isBlank()) {
+            return@runCatching emptyList()
+        }
+
         val response = supportersApi.getSupportersWall()
         if (!response.isSuccessful) {
             error(appContext.getString(com.nuvio.tv.R.string.supporters_error_api_http, response.code()))

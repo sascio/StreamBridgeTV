@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="type_movie">Filmas</string>
     <string name="type_series">Serialas</string>
     <string name="type_unknown">Nežinoma</string>
@@ -532,7 +532,7 @@
     <string name="trakt_watch_progress_dialog_title">Žiūrėjimo pažanga</string>
     <string name="trakt_watch_progress_dialog_subtitle">Pasirinkite, ar tęsimui ir „Tęsti žiūrėjimą“ naudoti „Trakt“, ar „Nuvio Sync“. „Trakt“ peržiūrų registravimas (scrobbling) vis tiek išliks aktyvus.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_watch_progress_trakt_selected">Žiūrėjimo pažangos šaltinis nustatytas į „Trakt“</string>
     <string name="trakt_watch_progress_nuvio_selected">Žiūrėjimo pažangos šaltinis nustatytas į „Nuvio Sync“</string>
     <string name="trakt_continue_watching_window">„Tęsti žiūrėjimą“ langas</string>
@@ -1257,7 +1257,7 @@
     <string name="licenses_attributions_section_ui">SĄSAJOS BIBLIOTEKOS</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Naudojama fono suliejimo efektams. Sukūrė Chris Banes. Licencijuota pagal „Apache License“, 2.0 versiją.</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Pirminis kodas ir licencijos sąlygos pateikiami projekto repozitorijoje. Licencijuota pagal „GNU General Public License v3.0“.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">„Nuvio“ naudoja TMDB API filmų ir televizijos metaduomenims, iliustracijoms, anonsams, aktoriams, gamybos informacijai, kolekcijoms ir rekomendacijoms. Šis produktas naudoja TMDB API, tačiau nėra TMDB patvirtintas ar sertifikuotas.</string>
@@ -2333,7 +2333,7 @@
     <string name="library_sort_released_asc">Išleidimo data ↑</string>
     <string name="library_error_sort_failed">Nepavyko įkelti rūšiavimo tvarkos. Rodoma teikėjo tvarka.</string>
     <string name="library_error_list_name_required">Būtinas sąrašo pavadinimas</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Išsaugota</string>
     <string name="library_source_cloud">Debesis</string>
@@ -2430,8 +2430,8 @@
     <string name="official_server_description">Būsite atjungti nuo kito serverio, o programa bus paleista iš naujo naudojant oficialią paslaugą.</string>
     <string name="official_server_action">Naudoti oficialų serverį</string>
     <string name="custom_server_error_invalid_url">Įveskite galiojantį HTTP arba HTTPS vidinės sistemos URL.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv yra oficialus serveris ir jis jau pasirinktas.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv yra oficialus serveris. Uždarykite šį langą ir pasirinkite „Naudoti oficialų serverį“.</string>
+    <string name="custom_server_error_official_active">The default server yra oficialus serveris ir jis jau pasirinktas.</string>
+    <string name="custom_server_error_official_available">The default server yra oficialus serveris. Uždarykite šį langą ir pasirinkite „Naudoti oficialų serverį“.</string>
     <string name="custom_server_error_connection">Nepavyko pasiekti aptikimo adreso. Patikrinkite URL ir serverio pasiekiamumą.</string>
     <string name="custom_server_error_http">Aptikimo adresas grąžino HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Aptikimo dokumentas viršija leidžiamą dydį.</string>
@@ -2572,7 +2572,7 @@
     <string name="cd_trailer_controls">Anonso valdikliai</string>
     <string name="cd_seek_bar">Persukimo juosta</string>
     <string name="cd_unlink">Atsieti</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">„Trakt“ logotipas</string>
     <string name="cd_trakt_qr">„Trakt“ aktyvavimo QR kodas</string>
     <string name="cd_imdb">IMDb</string>
@@ -2584,7 +2584,7 @@
     <string name="cd_expand">Išskleisti %1$s</string>
     <string name="cd_collapse">Suskleisti %1$s</string>
     <string name="cd_qr_login">Prisijungimo QR kodas</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
     <string name="debug_signin_success">Sėkmingai prisijungta</string>
     <string name="debug_generate_description">Derinimo metu sukurtas %1$s elementas Nr. %2$d</string>
     <string name="debug_generate_result_failed">Nepavyko: %1$s</string>

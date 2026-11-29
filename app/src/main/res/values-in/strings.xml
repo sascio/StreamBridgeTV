@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">Lanjutkan Menonton</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Film</string>
@@ -364,7 +364,7 @@
     <string name="licenses_attributions_section_app">LISENSI APLIKASI</string>
     <string name="licenses_attributions_section_data">DATA &amp; LAYANAN</string>
     <string name="licenses_attributions_section_playback">LISENSI PEMUTARAN ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Kode sumber dan ketentuan lisensi tersedia di repositori proyek. Dilisensikan di bawah GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio menggunakan API TMDB untuk metadata film dan TV, poster dan latar belakang, trailer, pemeran, detail produksi, koleksi, dan rekomendasi. Produk ini menggunakan API TMDB namun tidak didukung atau disertifikasi oleh TMDB.</string>
@@ -1062,7 +1062,7 @@
     <string name="trakt_watch_progress_dialog_title">Progres Tonton</string>
     <string name="trakt_watch_progress_dialog_subtitle">Pilih apakah lanjutkan dan continue watching harus menggunakan Trakt atau Nuvio Sync sementara scrobbling Trakt tetap aktif.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">Sumber Pustaka</string>
     <string name="trakt_library_source_subtitle">Pilih pustaka mana yang digunakan untuk menyimpan dan melihat koleksi Anda</string>
     <string name="trakt_library_source_dialog_title">Sumber Pustaka</string>
@@ -1564,7 +1564,7 @@
     <string name="library_delete_subtitle">Ini menghapus daftar dan semua item daftar dari Trakt.</string>
     <string name="library_delete_confirm">Hapus</string>
     <string name="library_source_local">LOKAL</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">Tersimpan</string>
     <string name="library_source_cloud">Cloud</string>
@@ -1930,7 +1930,7 @@
     <string name="cd_preview">Pratinjau</string>
     <string name="cd_test">Tes</string>
     <string name="cd_unlink">Putuskan Tautan</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">QR aktivasi Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1941,7 +1941,7 @@
     <string name="cd_expand">Luaskan %1$s</string>
     <string name="cd_collapse">Ciutkan %1$s</string>
     <string name="cd_qr_login">Kode login QR</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <!-- Debug -->
     <string name="debug_signin_success">Berhasil masuk</string>
@@ -3116,8 +3116,8 @@
     <string name="official_server_description">Anda akan dikeluarkan dari server kustom dan aplikasi akan dimulai ulang dengan layanan resmi.</string>
     <string name="official_server_action">Gunakan server resmi</string>
     <string name="custom_server_error_invalid_url">Masukkan URL Backend HTTP atau HTTPS yang valid.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv adalah server resmi dan sudah dipilih.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv adalah server resmi. Tutup dialog ini dan pilih Gunakan server resmi untuk beralih kembali.</string>
+    <string name="custom_server_error_official_active">The default server adalah server resmi dan sudah dipilih.</string>
+    <string name="custom_server_error_official_available">The default server adalah server resmi. Tutup dialog ini dan pilih Gunakan server resmi untuk beralih kembali.</string>
     <string name="custom_server_error_connection">Tidak dapat menjangkau endpoint discovery. Periksa URL dan ketersediaan server.</string>
     <string name="custom_server_error_http">Endpoint discovery mengembalikan HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Dokumen discovery lebih besar dari yang diizinkan.</string>

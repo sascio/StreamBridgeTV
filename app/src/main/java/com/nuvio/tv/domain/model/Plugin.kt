@@ -29,7 +29,8 @@ data class PluginRepository(
     val enabled: Boolean = true,
     val lastUpdated: Long = 0L,
     val scraperCount: Int = 0,
-    val type: RepositoryType = RepositoryType.NUVIO_JS
+    val type: RepositoryType = RepositoryType.NUVIO_JS,
+    val trusted: Boolean = true
 )
 
 /**
@@ -145,7 +146,8 @@ data class ExternalPluginEntry(
     val iconUrl: String? = null,
     val url: String,
     val fileSize: Long? = null,
-    val repositoryUrl: String? = null
+    val repositoryUrl: String? = null,
+    val fileHash: String? = null
 )
 
 const val PLUGIN_BINGE_GROUP_PREFIX = "local-plugin-"

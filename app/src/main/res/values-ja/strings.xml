@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="tv_channel_continue_watching">視聴を続ける</string>
     <string name="type_movie">映画</string>
     <string name="type_movies">映画</string>
@@ -441,7 +441,7 @@
     <string name="licenses_attributions_section_ui">UIライブラリ</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">背景ぼかしエフェクトに使用。Chris Banes作。Apache License, Version 2.0 の下でライセンスされています。</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">ソースコードとライセンス条項はプロジェクトリポジトリで入手可能です。GNU General Public License v3.0 の下でライセンスされています。</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvioは映画・TVのメタデータ、アートワーク、予告編、キャスト、制作詳細、コレクション、レコメンドにTMDB APIを使用しています。この製品はTMDB APIを使用していますが、TMDBによって承認または認定されていません。</string>
@@ -1524,7 +1524,7 @@
     <string name="trakt_watch_progress_dialog_title">視聴進行状況</string>
     <string name="trakt_watch_progress_dialog_subtitle">Traktのスクロブルが有効な間、再開と視聴を続けるにTraktとNuvio Syncのどちらを使用するか選択してください</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_library_source_title">ライブラリソース</string>
     <string name="trakt_library_source_subtitle">コレクションの保存と表示に使用するライブラリを選択</string>
     <string name="trakt_library_source_dialog_title">ライブラリソース</string>
@@ -2151,7 +2151,7 @@
     <string name="library_delete_subtitle">Traktからリストとすべてのリストアイテムが削除されます</string>
     <string name="library_delete_confirm">削除</string>
     <string name="library_source_local">ローカル</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_source_saved">保存済み</string>
     <string name="library_source_cloud">クラウド</string>
@@ -2264,8 +2264,8 @@
     <string name="official_server_description">カスタムサーバーからサインアウトし、公式サービスでアプリが再起動します。</string>
     <string name="official_server_action">公式サーバーを使用</string>
     <string name="custom_server_error_invalid_url">有効なHTTPまたはHTTPSバックエンドURLを入力してください。</string>
-    <string name="custom_server_error_official_active">api.nuvio.tvは公式サーバーであり、既に選択されています。</string>
-    <string name="custom_server_error_official_available">api.nuvio.tvは公式サーバーです。このダイアログを閉じて「公式サーバーを使用」を選択して戻ってください。</string>
+    <string name="custom_server_error_official_active">The default serverは公式サーバーであり、既に選択されています。</string>
+    <string name="custom_server_error_official_available">The default serverは公式サーバーです。このダイアログを閉じて「公式サーバーを使用」を選択して戻ってください。</string>
     <string name="custom_server_error_connection">ディスカバリエンドポイントに到達できませんでした。URLとサーバーの可用性を確認してください。</string>
     <string name="custom_server_error_http">ディスカバリエンドポイントがHTTP %1$dを返しました。</string>
     <string name="custom_server_error_response_too_large">ディスカバリドキュメントが許可されたサイズを超えています。</string>
@@ -2582,7 +2582,7 @@
     <string name="cd_trailer_controls">予告編コントロール</string>
     <string name="cd_seek_bar">シークバー</string>
     <string name="cd_unlink">リンク解除</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Traktロゴ</string>
     <string name="cd_trakt_qr">Trakt認証QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -2594,7 +2594,7 @@
     <string name="cd_expand">%1$sを展開</string>
     <string name="cd_collapse">%1$sを折りたたむ</string>
     <string name="cd_qr_login">QRログインコード</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <string name="debug_signin_success">サインイン成功</string>
     <string name="debug_generate_description">デバッグ生成 %1$s アイテム #%2$d</string>

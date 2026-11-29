@@ -63,6 +63,7 @@ private const val AUTH_ENDPOINT_START_DEVICE_LOGIN = "/rest/v1/rpc/start_device_
 private const val AUTH_ENDPOINT_START_TV_LOGIN = "/rest/v1/rpc/start_tv_login_session"
 private const val AUTH_ENDPOINT_POLL_TV_LOGIN = "/rest/v1/rpc/poll_tv_login_session"
 private const val AUTH_ENDPOINT_EXCHANGE_TV_LOGIN = "/functions/v1/tv-logins-exchange"
+private const val UNCONFIGURED_BACKEND_MESSAGE = "Account sync server is not configured in this build."
 private val tvLoginRequestCounter = AtomicLong(0L)
 private val authJsonMediaType = "application/json".toMediaType()
 
@@ -108,6 +109,11 @@ class AuthManager @Inject constructor(
     }
 
     private fun observeSessionStatus() {
+        if (!serverConfiguration.isConfigured) {
+            _authState.value = AuthState.SignedOut
+            finishStartupAuthDiagnostics("signed_out", "backend_not_configured")
+            return
+        }
         scope.launch {
             auth.sessionStatus.collect { status ->
                 when (status) {
@@ -315,6 +321,9 @@ class AuthManager @Inject constructor(
     }
 
     suspend fun signUpWithEmail(email: String, password: String): Result<Unit> {
+        if (!serverConfiguration.isConfigured) {
+            return Result.failure(IllegalStateException(UNCONFIGURED_BACKEND_MESSAGE))
+        }
         val diagnostics = AuthDiagnosticsSession(
             authDiagnosticReportRepository,
             "signup",
@@ -346,6 +355,9 @@ class AuthManager @Inject constructor(
     }
 
     suspend fun signInWithEmail(email: String, password: String): Result<Unit> {
+        if (!serverConfiguration.isConfigured) {
+            return Result.failure(IllegalStateException(UNCONFIGURED_BACKEND_MESSAGE))
+        }
         val diagnostics = AuthDiagnosticsSession(
             authDiagnosticReportRepository,
             "password_login",
@@ -557,6 +569,9 @@ class AuthManager @Inject constructor(
         traceId: Long? = null,
         diagnostics: AuthDiagnosticsSession? = null
     ): Result<DeviceLoginStartResult> {
+        if (!serverConfiguration.isConfigured) {
+            return Result.failure(IllegalStateException(UNCONFIGURED_BACKEND_MESSAGE))
+        }
         val startedAtMs = SystemClock.elapsedRealtime()
         val trace = qrTrace(traceId)
         return try {
@@ -616,6 +631,9 @@ class AuthManager @Inject constructor(
         traceId: Long? = null,
         diagnostics: AuthDiagnosticsSession? = null
     ): Result<TvLoginStartResult> {
+        if (!serverConfiguration.isConfigured) {
+            return Result.failure(IllegalStateException(UNCONFIGURED_BACKEND_MESSAGE))
+        }
         val startedAtMs = SystemClock.elapsedRealtime()
         val trace = qrTrace(traceId)
         Log.d(TAG, "$trace startTvLoginSession begin nonce=${deviceNonce.rawForLog()} deviceNamePresent=${!deviceName.isNullOrBlank()} redirect=${redirectBaseUrl.urlForLog()}")
@@ -694,6 +712,9 @@ class AuthManager @Inject constructor(
         attempt: Int? = null,
         diagnostics: AuthDiagnosticsSession? = null
     ): Result<TvLoginPollResult> {
+        if (!serverConfiguration.isConfigured) {
+            return Result.failure(IllegalStateException(UNCONFIGURED_BACKEND_MESSAGE))
+        }
         val startedAtMs = SystemClock.elapsedRealtime()
         val trace = qrTrace(traceId)
         return try {
@@ -726,6 +747,9 @@ class AuthManager @Inject constructor(
         traceId: Long? = null,
         diagnostics: AuthDiagnosticsSession? = null
     ): Result<Unit> {
+        if (!serverConfiguration.isConfigured) {
+            return Result.failure(IllegalStateException(UNCONFIGURED_BACKEND_MESSAGE))
+        }
         val startedAtMs = SystemClock.elapsedRealtime()
         val trace = qrTrace(traceId)
         return try {

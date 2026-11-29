@@ -10,6 +10,22 @@ object DeepLinkParser {
     fun parse(url: String): AppDeepLink? {
         val parsedUrl = runCatching { URI(url.trim()) }.getOrNull() ?: return null
         val scheme = parsedUrl.scheme?.lowercase().orEmpty()
+        if (scheme == "https") {
+            val host = parsedUrl.host?.lowercase().orEmpty()
+            if (host == "streambridgeapp.pages.dev") {
+                val pathSegments = parsedUrl.rawPath
+                    ?.split("/")
+                    .orEmpty()
+                    .mapNotNull { segment -> decode(segment).trim().takeIf(String::isNotBlank) }
+                if (pathSegments.firstOrNull()?.lowercase() == "party") {
+                    return (pathSegments.getOrNull(1) ?: firstParameter(queryParameters(parsedUrl), "code"))
+                        ?.let(::normalizePartyCode)
+                        ?.takeIf { it.length == PARTY_CODE_LENGTH }
+                        ?.let(AppDeepLink::Party)
+                }
+            }
+            return null
+        }
         if (scheme == "stremio") {
             val host = parsedUrl.host?.lowercase().orEmpty()
             return if (looksLikeAddonHost(host)) {
@@ -18,7 +34,7 @@ object DeepLinkParser {
                 null
             }
         }
-        if (scheme != "nuvio") return null
+        if (scheme != "streambridge" && scheme != "nuvio") return null
 
         val host = parsedUrl.host?.lowercase().orEmpty()
         val pathSegments = parsedUrl.rawPath

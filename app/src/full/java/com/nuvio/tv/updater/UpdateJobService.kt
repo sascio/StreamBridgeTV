@@ -64,6 +64,9 @@ class UpdateJobService : JobService() {
                 throw e
             } catch (e: NoEligibleUpdateException) {
                 Log.d(TAG, e.message.orEmpty())
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Update job ${params.jobId} rejected untrusted artifact", e)
+                runCatching { entryPoint.updateDownloadStore().clear() }
             } catch (e: Exception) {
                 Log.w(TAG, "Update job ${params.jobId} failed", e)
                 retry = true

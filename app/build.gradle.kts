@@ -57,6 +57,32 @@ fun resolveProperty(dev: Properties, local: Properties, key: String, fallback: S
         ?: fallback
 }
 
+fun resolveAnyProperty(
+    dev: Properties,
+    local: Properties,
+    keys: List<String>,
+    fallback: String = ""
+): String {
+    for (key in keys) {
+        val value = dev.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
+            ?: local.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
+        if (value != null) return value
+    }
+    return fallback
+}
+
+fun resolveLocalAnyProperty(
+    local: Properties,
+    keys: List<String>,
+    fallback: String = ""
+): String {
+    for (key in keys) {
+        val value = local.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
+        if (value != null) return value
+    }
+    return fallback
+}
+
 fun buildConfigString(value: String): String {
     return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }
@@ -94,7 +120,7 @@ val doviEnableRealLink = parseBooleanProperty(
 val doviStaticLibPath = resolveProperty(devProperties, localProperties, "DOVI_LIBDOVI_STATIC_LIB")
 val doviIncludeDirPath = resolveProperty(devProperties, localProperties, "DOVI_LIBDOVI_INCLUDE_DIR")
 val doviPrebuiltRootPath = resolveProperty(devProperties, localProperties, "DOVI_LIBDOVI_PREBUILT_ROOT")
-val sponsorNames = resolveProperty(devProperties, localProperties, "SPONSOR_NAMES", "ragmehos.")
+val sponsorNames = resolveProperty(devProperties, localProperties, "SPONSOR_NAMES", "")
 val sentryDsn = providers.environmentVariable("SENTRY_DSN").orNull?.trim()?.takeIf { it.isNotBlank() }
     ?: resolveProperty(devProperties, localProperties, "SENTRY_DSN")
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").orNull?.trim()?.takeIf { it.isNotBlank() }
@@ -120,14 +146,35 @@ val useLocalFfmpegDecoder = truthy(
         ?: env("USE_LOCAL_FFMPEG_DECODER")
         ?: localProperties.getProperty("USE_LOCAL_FFMPEG_DECODER")
 )
-val releaseStoreFilePath = env("NUVIO_RELEASE_STORE_FILE")
-    ?: localProperties.getProperty("NUVIO_RELEASE_STORE_FILE")
-val releaseKeyAliasValue = env("NUVIO_RELEASE_KEY_ALIAS")
-    ?: localProperties.getProperty("NUVIO_RELEASE_KEY_ALIAS", "nuviotv")
-val releaseKeyPasswordValue = env("NUVIO_RELEASE_KEY_PASSWORD")
-    ?: localProperties.getProperty("NUVIO_RELEASE_KEY_PASSWORD", "815787")
-val releaseStorePasswordValue = env("NUVIO_RELEASE_STORE_PASSWORD")
-    ?: localProperties.getProperty("NUVIO_RELEASE_STORE_PASSWORD", "815787")
+val releaseStoreFilePath = (
+    env("STREAMBRIDGE_RELEASE_STORE_FILE")
+        ?: env("NUVIO_RELEASE_STORE_FILE")
+        ?: localProperties.getProperty("STREAMBRIDGE_RELEASE_STORE_FILE")
+        ?: localProperties.getProperty("NUVIO_RELEASE_STORE_FILE")
+    )?.trim()?.takeIf { it.isNotBlank() }
+val releaseKeyAliasValue = (
+    env("STREAMBRIDGE_RELEASE_KEY_ALIAS")
+        ?: env("NUVIO_RELEASE_KEY_ALIAS")
+        ?: localProperties.getProperty("STREAMBRIDGE_RELEASE_KEY_ALIAS")
+        ?: localProperties.getProperty("NUVIO_RELEASE_KEY_ALIAS")
+    )?.trim()?.takeIf { it.isNotBlank() }
+val releaseKeyPasswordValue = (
+    env("STREAMBRIDGE_RELEASE_KEY_PASSWORD")
+        ?: env("NUVIO_RELEASE_KEY_PASSWORD")
+        ?: localProperties.getProperty("STREAMBRIDGE_RELEASE_KEY_PASSWORD")
+        ?: localProperties.getProperty("NUVIO_RELEASE_KEY_PASSWORD")
+    )?.takeIf { it.isNotBlank() }
+val releaseStorePasswordValue = (
+    env("STREAMBRIDGE_RELEASE_STORE_PASSWORD")
+        ?: env("NUVIO_RELEASE_STORE_PASSWORD")
+        ?: localProperties.getProperty("STREAMBRIDGE_RELEASE_STORE_PASSWORD")
+        ?: localProperties.getProperty("NUVIO_RELEASE_STORE_PASSWORD")
+    )?.takeIf { it.isNotBlank() }
+val hasReleaseSigning = releaseStoreFilePath != null &&
+    releaseKeyAliasValue != null &&
+    releaseKeyPasswordValue != null &&
+    releaseStorePasswordValue != null &&
+    file(releaseStoreFilePath).exists()
 
 android {
     namespace = "com.nuvio.tv"
@@ -135,28 +182,28 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "com.nuvio.tv"
+        applicationId = "com.streambridge.tv"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1083
-        versionName = "1.2.0-beta.4"
+        versionCode = 1
+        versionName = "1.0.0"
 
-        buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
-        buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
-        buildConfigField("String", "TRAILER_API_URL", "\"${localProperties.getProperty("TRAILER_API_URL", "")}\"")
-        buildConfigField("String", "IMDB_RATINGS_API_BASE_URL", "\"${localProperties.getProperty("IMDB_RATINGS_API_BASE_URL", "")}\"")
-        buildConfigField("String", "IMDB_TAPFRAME_API_BASE_URL", "\"${localProperties.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")}\"")
-        buildConfigField("String", "TRAKT_CLIENT_ID", "\"${localProperties.getProperty("TRAKT_CLIENT_ID", "")}\"")
-        buildConfigField("String", "TRAKT_CLIENT_SECRET", "\"${localProperties.getProperty("TRAKT_CLIENT_SECRET", "")}\"")
-        buildConfigField("String", "TRAKT_API_URL", "\"${localProperties.getProperty("TRAKT_API_URL", "https://api.trakt.tv/")}\"")
-        buildConfigField("String", "TRAKT_REDIRECT_URI", "\"${localProperties.getProperty("TRAKT_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob")}\"")
+        buildConfigField("String", "PARENTAL_GUIDE_API_URL", buildConfigString(localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")))
+        buildConfigField("String", "INTRODB_API_URL", buildConfigString(localProperties.getProperty("INTRODB_API_URL", "")))
+        buildConfigField("String", "TRAILER_API_URL", buildConfigString(localProperties.getProperty("TRAILER_API_URL", "")))
+        buildConfigField("String", "IMDB_RATINGS_API_BASE_URL", buildConfigString(localProperties.getProperty("IMDB_RATINGS_API_BASE_URL", "")))
+        buildConfigField("String", "IMDB_TAPFRAME_API_BASE_URL", buildConfigString(localProperties.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")))
+        buildConfigField("String", "TRAKT_CLIENT_ID", buildConfigString(localProperties.getProperty("TRAKT_CLIENT_ID", "")))
+        buildConfigField("String", "TRAKT_CLIENT_SECRET", buildConfigString(localProperties.getProperty("TRAKT_CLIENT_SECRET", "")))
+        buildConfigField("String", "TRAKT_API_URL", buildConfigString(localProperties.getProperty("TRAKT_API_URL", "https://api.trakt.tv/")))
+        buildConfigField("String", "TRAKT_REDIRECT_URI", buildConfigString(localProperties.getProperty("TRAKT_REDIRECT_URI", "urn:ietf:wg:oauth:2.0:oob")))
         buildConfigField("String", "SIMKL_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_CLIENT_ID")))
-        buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "nuvio")))
+        buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "streambridge")))
         buildConfigField("String", "MDBLIST_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "MDBLIST_CLIENT_ID")))
-        buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
-        buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "https://nuvio.tv/tv-login")}\"")
-        buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "https://nuvio.tv/link")}\"")
+        buildConfigField("String", "TMDB_API_KEY", buildConfigString(localProperties.getProperty("TMDB_API_KEY", "")))
+        buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", buildConfigString(localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "")))
+        buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", buildConfigString(localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "")))
         buildConfigField("boolean", "DOVI_NATIVE_ENABLED", enableDoviNative.toString())
         buildConfigField("boolean", "DOVI_EXTRACTOR_HOOK_READY", doviExtractorHookReady.toString())
         if (enableDoviNative) {
@@ -171,18 +218,18 @@ android {
                 }
             }
         }
-        buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(localProperties.getProperty("SUPPORTERS_API_BASE_URL", "https://nuvio.tv/")))
-        buildConfigField("String", "SUPPORT_URL", buildConfigString(localProperties.getProperty("SUPPORT_URL", "https://nuvio.tv/support")))
-        buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", "\"${localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", "")}\"")
-        buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", "\"${localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", "")}\"")
+        buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(localProperties.getProperty("SUPPORTERS_API_BASE_URL", "")))
+        buildConfigField("String", "SUPPORT_URL", buildConfigString(localProperties.getProperty("SUPPORT_URL", "")))
+        buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", buildConfigString(localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", "")))
+        buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", buildConfigString(localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", "")))
         buildConfigField("String", "PLAYBACK_REPORTS_BASE_URL", buildConfigString(localProperties.getProperty("PLAYBACK_REPORTS_BASE_URL", "")))
-        buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")}\"")
+        buildConfigField("String", "PREMIUMIZE_CLIENT_ID", buildConfigString(localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")))
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
         // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"NuvioMedia\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV\"")
+        buildConfigField("String", "GITHUB_OWNER", "\"sascio\"")
+        buildConfigField("String", "GITHUB_REPO", "\"StreamBridgeTV\"")
     }
 
     flavorDimensions += "distribution"
@@ -198,7 +245,7 @@ android {
         }
         create("playstore") {
             dimension = "distribution"
-            applicationId = "com.nuvio.app"
+            applicationId = "com.streambridge.tv.playstore"
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "false")
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "false")
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "false")
@@ -217,40 +264,54 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = releaseKeyAliasValue
-            keyPassword = releaseKeyPasswordValue
-            storeFile = releaseStoreFilePath?.let(::file) ?: file("../nuviotv.jks")
-            storePassword = releaseStorePasswordValue
+        if (hasReleaseSigning) {
+            create("release") {
+                keyAlias = releaseKeyAliasValue
+                keyPassword = releaseKeyPasswordValue
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePasswordValue
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("debug")
             isDebuggable = parseBooleanProperty(providers.gradleProperty("debuggable").orNull)
             isMinifyEnabled = false
 
             buildConfigField("boolean", "IS_DEBUG_BUILD", "true")
             buildConfigField("String", "SENTRY_ENVIRONMENT", buildConfigString("debug"))
 
-            // Dev environment (from local.dev.properties)
-            buildConfigField("String", "SUPABASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "NUVIO_SUPABASE_URL")))
-            buildConfigField("String", "SUPABASE_ANON_KEY", buildConfigString(resolveProperty(devProperties, localProperties, "NUVIO_SUPABASE_ANON_KEY")))
-            buildConfigField("String", "SUPABASE_FALLBACK_URL", buildConfigString(resolveProperty(devProperties, localProperties, "NUVIO_SUPABASE_FALLBACK_URL")))
-            buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", "\"${devProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "https://nuvio.tv/tv-login")}\"")
-            buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", "\"${devProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "https://nuvio.tv/link")}\"")
-            buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${devProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
-            buildConfigField("String", "INTRODB_API_URL", "\"${devProperties.getProperty("INTRODB_API_URL", "")}\"")
-            buildConfigField("String", "TRAILER_API_URL", "\"${devProperties.getProperty("TRAILER_API_URL", "")}\"")
-            buildConfigField("String", "IMDB_RATINGS_API_BASE_URL", "\"${devProperties.getProperty("IMDB_RATINGS_API_BASE_URL", "")}\"")
-            buildConfigField("String", "IMDB_TAPFRAME_API_BASE_URL", "\"${devProperties.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")}\"")
-            buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "SUPPORTERS_API_BASE_URL", "https://nuvio.tv/")))
-            buildConfigField("String", "SUPPORT_URL", buildConfigString(resolveProperty(devProperties, localProperties, "SUPPORT_URL", "https://nuvio.tv/support")))
-            buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", "\"${devProperties.getProperty("AVATAR_PUBLIC_BASE_URL", localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", ""))}\"")
-            buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", "\"${devProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", ""))}\"")
+            // Dev environment (from local.dev.properties, falling back to local.properties)
+            buildConfigField(
+                "String",
+                "SUPABASE_URL",
+                buildConfigString(resolveAnyProperty(devProperties, localProperties, listOf("SUPABASE_URL", "STREAMBRIDGE_SUPABASE_URL", "NUVIO_SUPABASE_URL")))
+            )
+            buildConfigField(
+                "String",
+                "SUPABASE_ANON_KEY",
+                buildConfigString(resolveAnyProperty(devProperties, localProperties, listOf("SUPABASE_ANON_KEY", "STREAMBRIDGE_SUPABASE_ANON_KEY", "NUVIO_SUPABASE_ANON_KEY")))
+            )
+            buildConfigField(
+                "String",
+                "SUPABASE_FALLBACK_URL",
+                buildConfigString(resolveAnyProperty(devProperties, localProperties, listOf("SUPABASE_FALLBACK_URL", "STREAMBRIDGE_SUPABASE_FALLBACK_URL", "NUVIO_SUPABASE_FALLBACK_URL")))
+            )
+            buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "TV_LOGIN_WEB_BASE_URL")))
+            buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "DEVICE_LOGIN_WEB_BASE_URL")))
+            buildConfigField("String", "PARENTAL_GUIDE_API_URL", buildConfigString(resolveProperty(devProperties, localProperties, "PARENTAL_GUIDE_API_URL")))
+            buildConfigField("String", "INTRODB_API_URL", buildConfigString(resolveProperty(devProperties, localProperties, "INTRODB_API_URL")))
+            buildConfigField("String", "TRAILER_API_URL", buildConfigString(resolveProperty(devProperties, localProperties, "TRAILER_API_URL")))
+            buildConfigField("String", "IMDB_RATINGS_API_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "IMDB_RATINGS_API_BASE_URL")))
+            buildConfigField("String", "IMDB_TAPFRAME_API_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "IMDB_TAPFRAME_API_BASE_URL")))
+            buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "SUPPORTERS_API_BASE_URL")))
+            buildConfigField("String", "SUPPORT_URL", buildConfigString(resolveProperty(devProperties, localProperties, "SUPPORT_URL")))
+            buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "AVATAR_PUBLIC_BASE_URL")))
+            buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "UNIQUE_CONTRIBUTIONS_BASE_URL")))
             buildConfigField("String", "PLAYBACK_REPORTS_BASE_URL", buildConfigString(resolveProperty(devProperties, localProperties, "PLAYBACK_REPORTS_BASE_URL")))
-            buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${devProperties.getProperty("PREMIUMIZE_CLIENT_ID", localProperties.getProperty("PREMIUMIZE_CLIENT_ID", ""))}\"")
+            buildConfigField("String", "PREMIUMIZE_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "PREMIUMIZE_CLIENT_ID")))
             buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         }
         release {
@@ -260,32 +321,44 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (useDebugReleaseSigning) {
-                signingConfigs.getByName("debug")
-            } else {
-                signingConfigs.getByName("release")
+            signingConfig = when {
+                useDebugReleaseSigning -> signingConfigs.getByName("debug")
+                hasReleaseSigning -> signingConfigs.getByName("release")
+                else -> null
             }
 
             buildConfigField("boolean", "IS_DEBUG_BUILD", "false")
             buildConfigField("String", "SENTRY_ENVIRONMENT", buildConfigString("production"))
 
             // Production environment (from local.properties)
-            buildConfigField("String", "SUPABASE_URL", buildConfigString(localProperties.getProperty("NUVIO_SUPABASE_URL", "")))
-            buildConfigField("String", "SUPABASE_ANON_KEY", buildConfigString(localProperties.getProperty("NUVIO_SUPABASE_ANON_KEY", "")))
-            buildConfigField("String", "SUPABASE_FALLBACK_URL", buildConfigString(localProperties.getProperty("NUVIO_SUPABASE_FALLBACK_URL", "")))
-            buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "https://nuvio.tv/tv-login")}\"")
-            buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "https://nuvio.tv/link")}\"")
-            buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
-            buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
-            buildConfigField("String", "TRAILER_API_URL", "\"${localProperties.getProperty("TRAILER_API_URL", "")}\"")
-            buildConfigField("String", "IMDB_RATINGS_API_BASE_URL", "\"${localProperties.getProperty("IMDB_RATINGS_API_BASE_URL", "")}\"")
-            buildConfigField("String", "IMDB_TAPFRAME_API_BASE_URL", "\"${localProperties.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")}\"")
-            buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(localProperties.getProperty("SUPPORTERS_API_BASE_URL", "https://nuvio.tv/")))
-            buildConfigField("String", "SUPPORT_URL", buildConfigString(localProperties.getProperty("SUPPORT_URL", "https://nuvio.tv/support")))
-            buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", "\"${localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", "")}\"")
-            buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", "\"${localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", "")}\"")
+            buildConfigField(
+                "String",
+                "SUPABASE_URL",
+                buildConfigString(resolveLocalAnyProperty(localProperties, listOf("SUPABASE_URL", "STREAMBRIDGE_SUPABASE_URL", "NUVIO_SUPABASE_URL")))
+            )
+            buildConfigField(
+                "String",
+                "SUPABASE_ANON_KEY",
+                buildConfigString(resolveLocalAnyProperty(localProperties, listOf("SUPABASE_ANON_KEY", "STREAMBRIDGE_SUPABASE_ANON_KEY", "NUVIO_SUPABASE_ANON_KEY")))
+            )
+            buildConfigField(
+                "String",
+                "SUPABASE_FALLBACK_URL",
+                buildConfigString(resolveLocalAnyProperty(localProperties, listOf("SUPABASE_FALLBACK_URL", "STREAMBRIDGE_SUPABASE_FALLBACK_URL", "NUVIO_SUPABASE_FALLBACK_URL")))
+            )
+            buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", buildConfigString(localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "")))
+            buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", buildConfigString(localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "")))
+            buildConfigField("String", "PARENTAL_GUIDE_API_URL", buildConfigString(localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")))
+            buildConfigField("String", "INTRODB_API_URL", buildConfigString(localProperties.getProperty("INTRODB_API_URL", "")))
+            buildConfigField("String", "TRAILER_API_URL", buildConfigString(localProperties.getProperty("TRAILER_API_URL", "")))
+            buildConfigField("String", "IMDB_RATINGS_API_BASE_URL", buildConfigString(localProperties.getProperty("IMDB_RATINGS_API_BASE_URL", "")))
+            buildConfigField("String", "IMDB_TAPFRAME_API_BASE_URL", buildConfigString(localProperties.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")))
+            buildConfigField("String", "SUPPORTERS_API_BASE_URL", buildConfigString(localProperties.getProperty("SUPPORTERS_API_BASE_URL", "")))
+            buildConfigField("String", "SUPPORT_URL", buildConfigString(localProperties.getProperty("SUPPORT_URL", "")))
+            buildConfigField("String", "AVATAR_PUBLIC_BASE_URL", buildConfigString(localProperties.getProperty("AVATAR_PUBLIC_BASE_URL", "")))
+            buildConfigField("String", "UNIQUE_CONTRIBUTIONS_BASE_URL", buildConfigString(localProperties.getProperty("UNIQUE_CONTRIBUTIONS_BASE_URL", "")))
             buildConfigField("String", "PLAYBACK_REPORTS_BASE_URL", buildConfigString(localProperties.getProperty("PLAYBACK_REPORTS_BASE_URL", "")))
-            buildConfigField("String", "PREMIUMIZE_CLIENT_ID", "\"${localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")}\"")
+            buildConfigField("String", "PREMIUMIZE_CLIENT_ID", buildConfigString(localProperties.getProperty("PREMIUMIZE_CLIENT_ID", "")))
             buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         }
         create("benchmark") {
@@ -374,7 +447,9 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         val isPlaystore = variant.productFlavors.any { it.second == "playstore" }
-        variant.applicationId.set(if (isPlaystore) "com.nuvio.appdebug" else "com.nuviodebug.com")
+        variant.applicationId.set(
+            if (isPlaystore) "com.streambridge.tv.playstore.debug" else "com.streambridge.tv.debug"
+        )
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->

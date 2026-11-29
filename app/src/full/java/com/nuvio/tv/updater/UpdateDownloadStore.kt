@@ -32,13 +32,26 @@ class UpdateDownloadStore @Inject constructor(
         return File(updatesDir, safeName)
     }
 
-    /** Returns the already downloaded APK for this release, or null when it is missing or incomplete. */
+    /** Returns the already downloaded APK for this release, or null when it is missing, incomplete, or fails verification. */
     suspend fun downloadedFileFor(update: AppUpdate): File? {
         val (tag, path) = updatePreferences.downloadedUpdate.first() ?: return null
         if (tag != update.tag) return null
         val file = File(path)
-        val expectedSize = update.assetSizeBytes
-        return file.takeIf { it.exists() && (expectedSize == null || it.length() == expectedSize) }
+        if (!file.exists()) return null
+        val valid = runCatching {
+            UpdateValidation.verifyDownloadedApk(
+                file = file,
+                expectedSizeBytes = update.assetSizeBytes,
+                expectedSha256 = update.expectedSha256
+            )
+            ApkInstaller.verifyApkArchive(context, file)
+        }.isSuccess
+        if (!valid) {
+            file.delete()
+            updatePreferences.setDownloadedUpdate(null, null)
+            return null
+        }
+        return file
     }
 
     /** Returns the downloaded APK when it is for a version newer than the installed one. */
@@ -46,6 +59,11 @@ class UpdateDownloadStore @Inject constructor(
         val (tag, path) = updatePreferences.downloadedUpdate.first() ?: return null
         val file = File(path)
         if (!file.exists() || !VersionUtils.isRemoteNewer(tag, BuildConfig.VERSION_NAME)) return null
+        val validArchive = runCatching { ApkInstaller.verifyApkArchive(context, file) }.isSuccess
+        if (!validArchive) {
+            clear()
+            return null
+        }
         return tag to file
     }
 
@@ -54,12 +72,33 @@ class UpdateDownloadStore @Inject constructor(
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit = { _, _ -> }
     ): Result<File> = downloadMutex.withLock {
         downloadedFileFor(update)?.let { return@withLock Result.success(it) }
+        val expectedSha256 = UpdateValidation.normalizeSha256Digest(update.expectedSha256)
+            ?: return@withLock Result.failure(SecurityException("Release ${update.tag} is missing SHA-256 verification metadata"))
+
         val destination = destinationFor(update)
-        apkDownloader.download(update.assetUrl, destination, onProgress)
-            .onSuccess { file ->
-                updatesDir.listFiles()?.filter { it != file }?.forEach { it.delete() }
-                updatePreferences.setDownloadedUpdate(update.tag, file.absolutePath)
+        apkDownloader.download(
+            url = update.assetUrl,
+            destinationFile = destination,
+            expectedSizeBytes = update.assetSizeBytes,
+            expectedSha256 = expectedSha256,
+            onProgress = onProgress
+        ).fold(
+            onSuccess = { file ->
+                val archiveCheck = runCatching { ApkInstaller.verifyApkArchive(context, file) }
+                if (archiveCheck.isFailure) {
+                    file.delete()
+                    updatePreferences.setDownloadedUpdate(null, null)
+                    Result.failure(archiveCheck.exceptionOrNull() ?: SecurityException("Invalid update APK archive"))
+                } else {
+                    updatesDir.listFiles()?.filter { it != file }?.forEach { it.delete() }
+                    updatePreferences.setDownloadedUpdate(update.tag, file.absolutePath)
+                    Result.success(file)
+                }
+            },
+            onFailure = { error ->
+                Result.failure(error)
             }
+        )
     }
 
     /** Drops the downloaded APK once it is installed, outdated, or no longer wanted. */

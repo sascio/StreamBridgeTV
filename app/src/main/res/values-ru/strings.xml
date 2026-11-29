@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">StreamBridge TV</string>
     <string name="type_movie">Фильм</string>
     <string name="type_series">Сериал</string>
     <string name="type_unknown">Неизвестно</string>
@@ -808,7 +808,7 @@
     <string name="trakt_watch_progress_dialog_title">Прогресс просмотра</string>
     <string name="trakt_watch_progress_dialog_subtitle">Выберите, должен ли раздел \"Продолжить просмотр\" использовать Trakt или Nuvio Sync (скробблинг в Trakt останется активным).</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">StreamBridge Sync</string>
     <string name="trakt_setting_on">Вкл</string>
     <string name="trakt_setting_off">Выкл</string>
     <string name="trakt_watch_progress_trakt_selected">Источник прогресса просмотра установлен на Trakt</string>
@@ -1296,7 +1296,7 @@
     <string name="library_delete_subtitle">Это удалит список и все его элементы из Trakt.</string>
     <string name="library_delete_confirm">Удалить</string>
     <string name="library_source_local">ЛОКАЛЬНО</string>
-    <string name="library_source_nuvio">NUVIO</string>
+    <string name="library_source_nuvio">STREAMBRIDGE</string>
     <string name="library_source_trakt">TRAKT</string>
     <string name="library_syncing_library">Синхронизация библиотеки\u2026</string>
     <string name="library_type_all">Все</string>
@@ -1352,8 +1352,8 @@
     <string name="official_server_description">Вы выйдете со своего сервера, и приложение перезапустится с официальным сервисом.</string>
     <string name="official_server_action">Использовать официальный сервер</string>
     <string name="custom_server_error_invalid_url">Введите корректный URL-адрес backend по HTTP или HTTPS.</string>
-    <string name="custom_server_error_official_active">api.nuvio.tv — официальный сервер, он уже выбран.</string>
-    <string name="custom_server_error_official_available">api.nuvio.tv — официальный сервер. Закройте это окно и выберите «Использовать официальный сервер», чтобы вернуться к нему.</string>
+    <string name="custom_server_error_official_active">The default server — официальный сервер, он уже выбран.</string>
+    <string name="custom_server_error_official_available">The default server — официальный сервер. Закройте это окно и выберите «Использовать официальный сервер», чтобы вернуться к нему.</string>
     <string name="custom_server_error_connection">Не удалось связаться с эндпоинтом обнаружения. Проверьте URL и доступность сервера.</string>
     <string name="custom_server_error_http">Эндпоинт обнаружения вернул HTTP %1$d.</string>
     <string name="custom_server_error_response_too_large">Документ обнаружения превышает допустимый размер.</string>
@@ -1652,7 +1652,7 @@
     <string name="cd_preview">Предпросмотр</string>
     <string name="cd_test">Тест</string>
     <string name="cd_unlink">Отвязать</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">StreamBridge TV</string>
     <string name="cd_trakt_logo">Логотип Trakt</string>
     <string name="cd_trakt_qr">QR-код активации Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1664,7 +1664,7 @@
     <string name="cd_expand">Развернуть %1$s</string>
     <string name="cd_collapse">Свернуть %1$s</string>
     <string name="cd_qr_login">QR-код входа</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">StreamBridge TV</string>
 
     <!-- Debug -->
     <string name="debug_signin_success">Вход успешно выполнен</string>
@@ -1873,7 +1873,7 @@
     <string name="licenses_attributions_section_app">ЛИЦЕНЗИЯ ПРИЛОЖЕНИЯ</string>
     <string name="licenses_attributions_section_data">ДАННЫЕ И СЕРВИСЫ</string>
     <string name="licenses_attributions_section_playback">ЛИЦЕНЗИИ ВОСПРОИЗВЕДЕНИЯ ANDROID</string>
-    <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
+    <string name="licenses_attributions_nuvio_title">StreamBridge TV</string>
     <string name="licenses_attributions_nuvio_body">Исходный код и условия лицензии доступны в репозитории проекта. Лицензировано под GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio использует API TMDB для метаданных фильмов и ТВ, иллюстраций, трейлеров, актёров, производственных деталей, коллекций и рекомендаций. Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB.</string>

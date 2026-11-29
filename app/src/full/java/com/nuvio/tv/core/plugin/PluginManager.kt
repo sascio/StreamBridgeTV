@@ -143,7 +143,7 @@ class PluginManager @Inject constructor(
 
             val request = Request.Builder()
                 .url("https://cutt.ly/$code")
-                .header("User-Agent", "NuvioTV/1.0")
+                .header("User-Agent", "StreamBridgeTV/1.0")
                 .build()
 
             noRedirectClient.newCall(request).execute().use { response ->
@@ -166,7 +166,7 @@ class PluginManager @Inject constructor(
             // Fallback: follow redirects and see where we end up
             val request = Request.Builder()
                 .url("https://cutt.ly/$code")
-                .header("User-Agent", "NuvioTV/1.0")
+                .header("User-Agent", "StreamBridgeTV/1.0")
                 .build()
 
             httpClient.newCall(request).execute().use { response ->
@@ -293,12 +293,30 @@ class PluginManager @Inject constructor(
         }
     }
 
-    // Combined flow of enabled scrapers
+    // Combined flow of enabled scrapers (excluding unauthorized external DEX repos)
     val enabledScrapers: Flow<List<ScraperInfo>> = combine(
         scrapers,
-        pluginsEnabled
-    ) { scraperList, enabled ->
-        if (enabled) scraperList.filter { it.enabled } else emptyList()
+        pluginsEnabled,
+        repositories,
+        dataStore.trustedExternalRepoUrls
+    ) { scraperList, enabled, repoList, trustedUrls ->
+        if (!enabled) return@combine emptyList()
+        val trustedExternalIds = repoList
+            .filter { it.type != RepositoryType.EXTERNAL_DEX || (it.trusted && normalizeUrl(it.url) in trustedUrls) }
+            .map { it.id }
+            .toSet()
+        scraperList.filter { scraper ->
+            scraper.enabled && (
+                scraper.type != RepositoryType.EXTERNAL_DEX ||
+                    scraper.repositoryId in trustedExternalIds
+                )
+        }
+    }
+
+    private suspend fun isExternalRepoAuthorized(repo: PluginRepository): Boolean {
+        if (repo.type != RepositoryType.EXTERNAL_DEX) return true
+        if (!repo.trusted) return false
+        return normalizeUrl(repo.url) in dataStore.trustedExternalRepoUrls.first()
     }
     
     /**
@@ -431,31 +449,100 @@ class PluginManager @Inject constructor(
         repoUrl: String,
         parseResult: com.nuvio.tv.core.plugin.cloudstream.ExternalRepoParseResult
     ): Result<PluginRepository> {
+        val normalized = normalizeUrl(repoUrl)
         // Prevent duplicate repos by URL
         val existingRepo = dataStore.repositories.first()
-            .find { normalizeUrl(it.url) == normalizeUrl(repoUrl) }
+            .find { normalizeUrl(it.url) == normalized }
         if (existingRepo != null) {
             Log.d(TAG, "External repository already exists: ${existingRepo.name} (${existingRepo.url})")
             return Result.success(existingRepo)
         }
 
+        val isAlreadyTrusted = normalized in dataStore.trustedExternalRepoUrls.first()
         val repo = PluginRepository(
             id = UUID.randomUUID().toString(),
             name = parseResult.name,
             url = repoUrl,
             description = parseResult.description,
-            enabled = true,
+            enabled = isAlreadyTrusted,
             lastUpdated = System.currentTimeMillis(),
             scraperCount = parseResult.plugins.size,
-            type = RepositoryType.EXTERNAL_DEX
+            type = RepositoryType.EXTERNAL_DEX,
+            trusted = isAlreadyTrusted
         )
 
         dataStore.addRepository(repo)
-        downloadDexExtensions(repo.id, parseResult.plugins)
-
-        Log.d(TAG, "External repository added: ${repo.name} with ${parseResult.plugins.size} extensions")
+        if (isAlreadyTrusted) {
+            downloadDexExtensions(repo.id, parseResult.plugins)
+            Log.d(TAG, "External repository added (trusted): ${repo.name} with ${parseResult.plugins.size} extensions")
+        } else {
+            Log.d(TAG, "External repository registered awaiting explicit user authorization: ${repo.name}")
+        }
         triggerRemoteSync()
         return Result.success(repo)
+    }
+
+    /**
+     * Explicitly authorize an external CloudStream (.cs3) repository and download
+     * validated extensions. Must only be triggered by deliberate user confirmation.
+     */
+    suspend fun authorizeExternalRepository(repoId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val repo = dataStore.repositories.first().find { it.id == repoId }
+                ?: return@withContext Result.failure(Exception("Repository not found"))
+            if (repo.type != RepositoryType.EXTERNAL_DEX) {
+                return@withContext Result.success(Unit)
+            }
+
+            val parseResult = externalRepoParser.tryParse(repo.url)
+                ?: return@withContext Result.failure(Exception("Failed to parse external repository"))
+
+            dataStore.setExternalRepoTrusted(normalizeUrl(repo.url), true)
+            val updatedRepo = repo.copy(
+                name = parseResult.name,
+                description = parseResult.description,
+                enabled = true,
+                trusted = true,
+                lastUpdated = System.currentTimeMillis(),
+                scraperCount = parseResult.plugins.size
+            )
+            dataStore.updateRepository(updatedRepo)
+            downloadDexExtensions(repo.id, parseResult.plugins)
+            triggerRemoteSync()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to authorize external repository: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Revoke execution trust for an external CloudStream (.cs3) repository and delete
+     * all downloaded .cs3 bytecode files from disk.
+     */
+    suspend fun revokeExternalRepository(repoId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val repo = dataStore.repositories.first().find { it.id == repoId }
+                ?: return@withContext Result.failure(Exception("Repository not found"))
+            dataStore.setExternalRepoTrusted(normalizeUrl(repo.url), false)
+
+            val scraperList = dataStore.scrapers.first()
+            scraperList.filter { it.repositoryId == repoId }.forEach { scraper ->
+                externalExtensionLoader.deleteExtension(scraper.id)
+            }
+            dataStore.saveScrapers(scraperList.filter { it.repositoryId != repoId })
+            dataStore.updateRepository(
+                repo.copy(
+                    enabled = false,
+                    trusted = false,
+                    lastUpdated = System.currentTimeMillis()
+                )
+            )
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to revoke external repository trust: ${e.message}", e)
+            Result.failure(e)
+        }
     }
     
     /**
@@ -464,6 +551,9 @@ class PluginManager @Inject constructor(
     suspend fun removeRepository(repoId: String) {
         val scraperList = dataStore.scrapers.first()
         val repo = dataStore.repositories.first().find { it.id == repoId }
+        if (repo != null && repo.type == RepositoryType.EXTERNAL_DEX) {
+            dataStore.setExternalRepoTrusted(normalizeUrl(repo.url), false)
+        }
 
         // Remove all scrapers from this repo
         scraperList.filter { it.repositoryId == repoId }.forEach { scraper ->
@@ -599,6 +689,9 @@ class PluginManager @Inject constructor(
     }
 
     private suspend fun refreshExternalRepository(repo: PluginRepository): Result<Unit> {
+        if (!isExternalRepoAuthorized(repo)) {
+            return Result.failure(SecurityException("External repository is not authorized"))
+        }
         val parseResult = externalRepoParser.tryParse(repo.url)
             ?: return Result.failure(Exception("Failed to parse external repository"))
 
@@ -623,6 +716,13 @@ class PluginManager @Inject constructor(
      */
     suspend fun toggleScraper(scraperId: String, enabled: Boolean) {
         val scraperList = dataStore.scrapers.first()
+        val target = scraperList.firstOrNull { it.id == scraperId } ?: return
+        if (enabled && target.type == RepositoryType.EXTERNAL_DEX) {
+            val repo = dataStore.repositories.first().firstOrNull { it.id == target.repositoryId }
+            if (repo == null || !isExternalRepoAuthorized(repo)) {
+                return
+            }
+        }
         val updatedScrapers = scraperList.map { scraper ->
             if (scraper.id == scraperId) scraper.copy(enabled = enabled) else scraper
         }
@@ -633,6 +733,12 @@ class PluginManager @Inject constructor(
      * Toggle all scrapers belonging to a repository
      */
     suspend fun toggleAllScrapersForRepo(repoId: String, enabled: Boolean) {
+        if (enabled) {
+            val repo = dataStore.repositories.first().firstOrNull { it.id == repoId }
+            if (repo != null && !isExternalRepoAuthorized(repo)) {
+                return
+            }
+        }
         val scraperList = dataStore.scrapers.first()
         val updatedScrapers = scraperList.map { scraper ->
             if (scraper.repositoryId == repoId) scraper.copy(enabled = enabled) else scraper
@@ -706,19 +812,12 @@ class PluginManager @Inject constructor(
         
         Log.d(TAG, "Executing ${enabledScraperList.size} scrapers for $mediaType:$tmdbId")
 
-        // Preload all extractors from EXTERNAL_DEX repos before any scraper runs
+        // Preload all extractors from authorized EXTERNAL_DEX repos before any scraper runs
         val dexScraperIds = enabledScraperList
             .filter { it.type == RepositoryType.EXTERNAL_DEX }
             .map { it.id }
         if (dexScraperIds.isNotEmpty()) {
-            // Also load ALL dex scrapers from the same repos (not just enabled ones)
-            // since extractors can live in any .cs3 file
-            val allDexIds = dataStore.scrapers.first()
-                .filter { it.type == RepositoryType.EXTERNAL_DEX }
-                .map { it.id }
-            withContext(Dispatchers.IO) {
-                externalExtensionLoader.ensureExtractorsLoaded(allDexIds)
-            }
+            preloadDexExtractors(enabledScraperList)
         }
 
         val results = enabledScraperList.mapIndexed { index, scraper ->
@@ -796,8 +895,13 @@ class PluginManager @Inject constructor(
 
     private suspend fun preloadDexExtractors(scrapers: List<ScraperInfo>) {
         if (scrapers.none { it.type == RepositoryType.EXTERNAL_DEX }) return
+        val trustedUrls = dataStore.trustedExternalRepoUrls.first()
+        val trustedDexRepoIds = dataStore.repositories.first()
+            .filter { it.type == RepositoryType.EXTERNAL_DEX && it.trusted && normalizeUrl(it.url) in trustedUrls }
+            .map { it.id }
+            .toSet()
         val allDexIds = dataStore.scrapers.first()
-            .filter { it.type == RepositoryType.EXTERNAL_DEX }
+            .filter { it.type == RepositoryType.EXTERNAL_DEX && it.repositoryId in trustedDexRepoIds }
             .map { it.id }
         if (allDexIds.isEmpty()) return
         withContext(Dispatchers.IO) {
@@ -958,6 +1062,11 @@ class PluginManager @Inject constructor(
         episode: Int?
     ): List<LocalScraperResult> {
         return try {
+            val repo = dataStore.repositories.first().firstOrNull { it.id == scraper.repositoryId }
+            if (repo == null || !isExternalRepoAuthorized(repo)) {
+                Log.w(TAG, "Refusing to execute DEX scraper ${scraper.name}: repository is not authorized")
+                return emptyList()
+            }
             Log.d(TAG, "Executing DEX scraper: ${scraper.name}")
             val results = withTimeoutOrNull(SCRAPER_TIMEOUT_MS) {
                 // DEX (.cs3) scrapers run arbitrary Kotlin from external repos.
@@ -997,10 +1106,20 @@ class PluginManager @Inject constructor(
         val testMediaType = if (scraper.supportsType("movie")) "movie" else "series"
         diagnostics.addStep("Test: TMDB $testTmdbId ($testMediaType)")
 
-        // Preload extractors from ALL .cs3 files in the same repo(s)
+        // Preload extractors from authorized .cs3 files in the same repo(s)
         if (scraper.type == RepositoryType.EXTERNAL_DEX) {
+            val repo = dataStore.repositories.first().firstOrNull { it.id == scraper.repositoryId }
+            if (repo == null || !isExternalRepoAuthorized(repo)) {
+                diagnostics.addStep("Repository is not authorized for DEX execution")
+                return Result.failure(SecurityException("External repository is not authorized"))
+            }
+            val trustedUrls = dataStore.trustedExternalRepoUrls.first()
+            val trustedDexRepoIds = dataStore.repositories.first()
+                .filter { it.type == RepositoryType.EXTERNAL_DEX && it.trusted && normalizeUrl(it.url) in trustedUrls }
+                .map { it.id }
+                .toSet()
             val allDexIds = dataStore.scrapers.first()
-                .filter { it.type == RepositoryType.EXTERNAL_DEX }
+                .filter { it.type == RepositoryType.EXTERNAL_DEX && it.repositoryId in trustedDexRepoIds }
                 .map { it.id }
             withContext(Dispatchers.IO) {
                 externalExtensionLoader.ensureExtractorsLoaded(allDexIds, diagnostics)
@@ -1034,7 +1153,7 @@ class PluginManager @Inject constructor(
         try {
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "NuvioTV/1.0")
+                .header("User-Agent", "StreamBridgeTV/1.0")
                 .build()
             
             httpClient.newCall(request).execute().use { response ->
@@ -1087,7 +1206,7 @@ class PluginManager @Inject constructor(
                 // Download code
                 val codeRequest = Request.Builder()
                     .url(codeUrl)
-                    .header("User-Agent", "NuvioTV/1.0")
+                    .header("User-Agent", "StreamBridgeTV/1.0")
                     .build()
                 
                 val code = httpClient.newCall(codeRequest).execute().use { codeResponse ->
@@ -1172,7 +1291,11 @@ class PluginManager @Inject constructor(
                     try {
                         val scraperId = "$repoId:${plugin.internalName}"
 
-                        val file = externalExtensionLoader.downloadExtension(scraperId, plugin.url)
+                        val file = externalExtensionLoader.downloadExtension(
+                            scraperId = scraperId,
+                            downloadUrl = plugin.url,
+                            expectedHash = plugin.fileHash
+                        )
                         if (file == null) {
                             Log.e(TAG, "Failed to download extension: ${plugin.name}")
                             return@withPermit

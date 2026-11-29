@@ -1,0 +1,49 @@
+StreamBridge TV
+Copyright (c) 2026 StreamBridge contributors
+
+StreamBridge TV is an independent open-source Android TV application
+maintained at https://github.com/sascio/StreamBridgeTV. It is not an
+official NuvioTV release and is not endorsed by NuvioMedia.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+The combined work is licensed under GPL-3.0. See LICENSE.
+
+
+NuvioTV (upstream)
+==================
+StreamBridge TV is forked from NuvioTV:
+
+  https://github.com/NuvioMedia/NuvioTV
+  upstream pin: 452d8997d32eb96787918d4be6c4bb7d69ef7e4d
+  license: GNU General Public License v3.0
+
+Copyright (c) NuvioMedia, Tapframe, and NuvioTV contributors.
+
+StreamBridge TV preserves upstream NuvioTV's Android TV core, playback
+engines (Media3 ExoPlayer & libmpv), Usenet/TorBox/debrid support, and
+Kotlin package namespace (`com.nuvio.tv`, required by the JNI bridge in
+`app/src/main/cpp/dovi_bridge.cpp`), while applying StreamBridge TV's
+application identity (`com.streambridge.tv`), branding, independent
+backend/secret configuration, CloudStream `.cs3` per-repository trust and
+package validation, and GitHub Releases SHA-256 / signature self-update
+verification.
+
+
+Third-Party Components
+======================
+- AndroidX Media3 ExoPlayer & FFmpeg/AV1/MPEG-H AARs (Apache License 2.0 / GPL compatible native codecs)
+- libmpv / libmpv-android (MIT / LGPL / GPL upstream terms)
+- libdovi (`DV7/libdovi/`) (MIT)
+- QuickJS Android (`quickjs-kt-android`) (MIT)
+- CloudStream 3 Runtime API (`cloudstream-runtime-api`, GPL-3.0; `full` flavor only)
+- Sherpa-ONNX (`k2-fsa/sherpa-onnx`, Apache License 2.0)
+- Haze (`chrisbanes/haze`, Apache License 2.0)
+- libtorrent4j (`frostwire/libtorrent4j`, MIT)

@@ -71,9 +71,9 @@ class UpdateInstallResultReceiver : BroadcastReceiver() {
         }
 
     companion object {
-        private const val EXTRA_APK_PATH = "com.nuvio.tv.updater.APK_PATH"
-        private const val EXTRA_BACKGROUND = "com.nuvio.tv.updater.BACKGROUND"
-        private const val EXTRA_WITH_DEX_METADATA = "com.nuvio.tv.updater.WITH_DEX_METADATA"
+        private const val EXTRA_APK_PATH = "com.streambridge.tv.updater.APK_PATH"
+        private const val EXTRA_BACKGROUND = "com.streambridge.tv.updater.BACKGROUND"
+        private const val EXTRA_WITH_DEX_METADATA = "com.streambridge.tv.updater.WITH_DEX_METADATA"
 
         fun statusReceiver(
             context: Context,
