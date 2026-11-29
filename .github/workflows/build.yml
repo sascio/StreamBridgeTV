@@ -70,7 +70,14 @@ jobs:
           sed -i -E '/^[[:space:]]*(sdk\.dir|STREAMBRIDGE_RELEASE_STORE_FILE|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
 
       - name: Run unit tests (fullDebug + playstoreDebug)
-        run: ./gradlew :app:testFullDebugUnitTest :app:testPlaystoreDebugUnitTest --continue --stacktrace
+        run: |
+          echo "::add-matcher::.github/problem-matchers.json"
+          set -o pipefail
+          ./gradlew :app:testFullDebugUnitTest :app:testPlaystoreDebugUnitTest --continue --stacktrace 2>&1 | tee gradle-test.log
+
+      - name: Surface failing tests and Gradle errors
+        if: always()
+        run: python3 .github/report-failing-tests.py app/build/test-results
 
       - name: Upload unit test reports
         if: always()
@@ -82,7 +89,13 @@ jobs:
           retention-days: 7
 
       - name: Build debug APKs (fullDebug + playstoreDebug)
-        run: ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --stacktrace 2>&1 | tee gradle-test.log
+
+      - name: Surface APK build errors
+        if: failure()
+        run: python3 .github/report-failing-tests.py app/build/test-results
 
       - name: Upload debug APKs
         uses: actions/upload-artifact@v6
