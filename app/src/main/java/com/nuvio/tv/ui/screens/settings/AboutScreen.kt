@@ -305,7 +305,7 @@ private fun PrivacyPolicyDialog(
                     shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50))
                 ) {
                     Text(
-                        text = stringResource(R.string.close),
+                        text = stringResource(R.string.action_close),
                         style = MaterialTheme.typography.labelLarge,
                         color = NuvioTheme.colors.OnSecondary,
                         modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.sm)
