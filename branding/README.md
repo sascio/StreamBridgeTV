@@ -10,10 +10,10 @@ Each generated asset has a specific surface role. Do not reuse an opaque plate a
 | `streambridge-mark-transparent.png` | Transparent icon glyph for overlays, splash, and adaptive foregrounds. |
 | `streambridge-wordmark-1600.png` | Wide horizontal StreamBridge TV wordmark lockup (`1600x400`, transparent). |
 
-## Android Drawable Copies (`app/src/main/res/`)
+## Android Drawable & Mipmap Assets (`app/src/main/res/`)
 
-- `drawable/app_logo_wordmark*.png` — In-app About, Home hero/header wordmarks and local web-config server header (`/logo.png`), plus theme variants (`gold`, `jade`, `rose_gold`, `arctic_blue`, `graphite`).
-- `drawable/tv_banner.png`, `drawable-xhdpi/tv_banner.png`, `drawable-xhdpi/banner.png` — Android TV leanback launcher banners (`320x180`, proportional icon + wordmark).
-- `drawable-nodpi/splash_icon.png`, `drawable/splash_mark_540.png` — Android 12+ splash icon & Compose intro glyph (transparent glyph on `#070B18`).
-- `mipmap-*/ic_launcher*.png`, `drawable/ic_launcher_foreground.png`, `drawable/app_icon_*.png` — Launcher icons & Appearance icon switcher previews.
+- `drawable-nodpi/app_logo_wordmark*.png` — In-app About, Home hero/header wordmarks and local web-config server header (`/logo.png`), plus theme variants (`gold`, `jade`, `rose_gold`, `arctic_blue`, `graphite`).
+- `drawable-nodpi/app_logo_mark.png` — Android 12+ splash icon & transparent brand mark glyph.
+- `mipmap-xhdpi/banner*.png` — Android TV leanback launcher banners (`320x180`, proportional icon + wordmark) plus theme variants.
+- `mipmap-*/ic_launcher*.png` — Launcher icons & Appearance icon switcher previews across `mdpi`–`xxxhdpi` and theme variants.
 - `drawable/ic_notification_streambridge.xml` — Monochrome notification small icon.

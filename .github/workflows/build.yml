@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  android:
-    name: Baseline APK Audit (StreamBridge TV)
+  unit-and-android-tests:
+    name: Unit & AndroidTest Verification
     runs-on: ubuntu-latest
 
     steps:
@@ -48,6 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tests -p '*_test.py' -v
+          PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -v
           python3 native/usenet/scripts/fetch_prebuilts.py
           python3 native/usenet/scripts/check_prebuilts.py
 
@@ -69,29 +70,261 @@ jobs:
           fi
           sed -i -E '/^[[:space:]]*(sdk\.dir|STREAMBRIDGE_RELEASE_STORE_FILE|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
 
-      - name: Build baseline APKs (full + playstore, debug + release)
+      - name: Register Gradle problem matcher
+        run: echo "::add-matcher::.github/problem-matchers.json"
+
+      - name: Run unit tests (fullDebug & playstoreDebug)
+        run: |
+          set -o pipefail
+          ./gradlew :app:testFullDebugUnitTest :app:testPlaystoreDebugUnitTest --continue --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-test.log
+
+      - name: Surface failing tests if any
+        if: failure()
+        run: python3 .github/report-failing-tests.py --log gradle-test.log
+
+      - name: Compile Android TV instrumented tests
+        run: |
+          ./gradlew --stop || true
+          ./gradlew :app:compileFullDebugAndroidTestKotlin :app:compilePlaystoreDebugAndroidTestKotlin --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
+
+      - name: Summarize test results
+        run: python3 .github/inspect-build-outputs.py --tests-only
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: streambridge-tv-unit-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+  debug-apks:
+    name: Debug APKs (full & playstore)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK & NDK
+        env:
+          ANDROID_COMPILE_SDK: "36"
+          ANDROID_BUILD_TOOLS: "36.0.0"
+          ANDROID_CMAKE_VERSION: "3.22.1"
+          ANDROID_NDK_VERSION: "29.0.14206865"
+        run: |
+          chmod +x scripts/setup-android-sdk.sh
+          scripts/setup-android-sdk.sh
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          dependency-graph: disabled
+
+      - name: Fetch Usenet prebuilts
+        run: |
+          set -euo pipefail
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Prepare runtime properties
+        env:
+          LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+          LOCAL_DEV_PROPERTIES_BASE64: ${{ secrets.LOCAL_DEV_PROPERTIES_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${LOCAL_PROPERTIES_BASE64:-}" ]; then
+            printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
+          else
+            cp local.example.properties local.properties
+          fi
+          if [ -n "${LOCAL_DEV_PROPERTIES_BASE64:-}" ]; then
+            printf '%s' "$LOCAL_DEV_PROPERTIES_BASE64" | base64 --decode > local.dev.properties
+          else
+            touch local.dev.properties
+          fi
+          sed -i -E '/^[[:space:]]*(sdk\.dir|STREAMBRIDGE_RELEASE_STORE_FILE|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
+
+      - name: Assemble debug APKs (fullDebug & playstoreDebug)
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-debug.log
+
+      - name: Surface build errors if any
+        if: failure()
+        run: python3 .github/report-failing-tests.py --log gradle-debug.log
+
+      - name: Inspect debug APKs
+        run: python3 .github/inspect-build-outputs.py --no-tests --label "StreamBridgeTV"
+
+      - name: Upload debug APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: streambridge-tv-debug-apks
+          path: |
+            app/build/outputs/apk/full/debug/*.apk
+            app/build/outputs/apk/playstore/debug/*.apk
+          if-no-files-found: error
+
+  release-apks-full:
+    name: Release APKs (full)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK & NDK
+        env:
+          ANDROID_COMPILE_SDK: "36"
+          ANDROID_BUILD_TOOLS: "36.0.0"
+          ANDROID_CMAKE_VERSION: "3.22.1"
+          ANDROID_NDK_VERSION: "29.0.14206865"
+        run: |
+          chmod +x scripts/setup-android-sdk.sh
+          scripts/setup-android-sdk.sh
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          dependency-graph: disabled
+
+      - name: Fetch Usenet prebuilts
+        run: |
+          set -euo pipefail
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Prepare runtime properties
+        env:
+          LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+          LOCAL_DEV_PROPERTIES_BASE64: ${{ secrets.LOCAL_DEV_PROPERTIES_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${LOCAL_PROPERTIES_BASE64:-}" ]; then
+            printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
+          else
+            cp local.example.properties local.properties
+          fi
+          if [ -n "${LOCAL_DEV_PROPERTIES_BASE64:-}" ]; then
+            printf '%s' "$LOCAL_DEV_PROPERTIES_BASE64" | base64 --decode > local.dev.properties
+          else
+            touch local.dev.properties
+          fi
+          sed -i -E '/^[[:space:]]*(sdk\.dir|STREAMBRIDGE_RELEASE_STORE_FILE|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
+
+      - name: Assemble fullRelease APKs
         env:
           CI_USE_DEBUG_SIGNING: "true"
         run: |
-          set -euo pipefail
-          ./gradlew --stop || true
-          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-apk.log
-          ./gradlew --stop || true
-          ./gradlew :app:assembleFullRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee -a gradle-apk.log
-          ./gradlew --stop || true
-          ./gradlew :app:assemblePlaystoreRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee -a gradle-apk.log
+          set -o pipefail
+          ./gradlew :app:assembleFullRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-full-release.log
 
-      - name: Surface APK build errors
+      - name: Surface build errors if any
         if: failure()
-        run: |
-          echo "::notice::$(df -h / | tail -n 1) | mem: $(free -m | awk '/Mem:/ {print $4"MB free/"$2"MB"}')"
-          python3 .github/report-failing-tests.py --log gradle-apk.log
+        run: python3 .github/report-failing-tests.py --log gradle-full-release.log
 
-      - name: Inspect built APKs
-        run: python3 .github/inspect-build-outputs.py --no-tests
+      - name: Inspect fullRelease APKs
+        run: python3 .github/inspect-build-outputs.py --no-tests --label "StreamBridgeTV"
+
+      - name: Upload fullRelease APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: streambridge-tv-full-release-apks
+          path: app/build/outputs/apk/full/release/*.apk
+          if-no-files-found: error
+
+  release-apks-playstore:
+    name: Release APKs (playstore)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK & NDK
+        env:
+          ANDROID_COMPILE_SDK: "36"
+          ANDROID_BUILD_TOOLS: "36.0.0"
+          ANDROID_CMAKE_VERSION: "3.22.1"
+          ANDROID_NDK_VERSION: "29.0.14206865"
+        run: |
+          chmod +x scripts/setup-android-sdk.sh
+          scripts/setup-android-sdk.sh
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          dependency-graph: disabled
+
+      - name: Fetch Usenet prebuilts
+        run: |
+          set -euo pipefail
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Prepare runtime properties
+        env:
+          LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+          LOCAL_DEV_PROPERTIES_BASE64: ${{ secrets.LOCAL_DEV_PROPERTIES_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${LOCAL_PROPERTIES_BASE64:-}" ]; then
+            printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
+          else
+            cp local.example.properties local.properties
+          fi
+          if [ -n "${LOCAL_DEV_PROPERTIES_BASE64:-}" ]; then
+            printf '%s' "$LOCAL_DEV_PROPERTIES_BASE64" | base64 --decode > local.dev.properties
+          else
+            touch local.dev.properties
+          fi
+          sed -i -E '/^[[:space:]]*(sdk\.dir|STREAMBRIDGE_RELEASE_STORE_FILE|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
+
+      - name: Assemble playstoreRelease APKs
+        env:
+          CI_USE_DEBUG_SIGNING: "true"
+        run: |
+          set -o pipefail
+          ./gradlew :app:assemblePlaystoreRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-playstore-release.log
+
+      - name: Surface build errors if any
+        if: failure()
+        run: python3 .github/report-failing-tests.py --log gradle-playstore-release.log
+
+      - name: Inspect playstoreRelease APKs
+        run: python3 .github/inspect-build-outputs.py --no-tests --label "StreamBridgeTV"
+
+      - name: Upload playstoreRelease APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: streambridge-tv-playstore-release-apks
+          path: app/build/outputs/apk/playstore/release/*.apk
+          if-no-files-found: error
 
   nuviotv-reference:
     name: Upstream Reference Build (NuvioTV@452d8997d)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:

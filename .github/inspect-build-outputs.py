@@ -207,6 +207,7 @@ def main():
     parser.add_argument("--apk-root", default="app/build/outputs/apk")
     parser.add_argument("--label", default="StreamBridgeTV")
     parser.add_argument("--no-tests", action="store_true")
+    parser.add_argument("--tests-only", action="store_true")
     args = parser.parse_args()
 
     if not args.no_tests:
@@ -220,6 +221,9 @@ def main():
             f"new={full_tests['verified_suites']}"
         )
         print(f"::notice title=Unit Tests Verification::{test_notice}")
+
+    if args.tests_only:
+        return 0
 
     aapt2 = find_aapt2()
     variants = [
