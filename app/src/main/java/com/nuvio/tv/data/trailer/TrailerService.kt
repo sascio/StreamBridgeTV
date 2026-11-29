@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.trailer
 
 import android.util.Log
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.player.TrailerVideoPolicy
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
@@ -42,7 +43,8 @@ class TrailerService(
     private val tmdbSettingsDataStore: TmdbSettingsDataStore,
     private val tmdbService: TmdbService,
     private val clock: Clock = Clock.systemUTC(),
-    private val maxTrailerVideoHeight: suspend () -> Int = { Int.MAX_VALUE }
+    private val maxTrailerVideoHeight: suspend () -> Int = { Int.MAX_VALUE },
+    private val trailerFallbackConfigured: Boolean = true
 ) {
     @Inject
     constructor(
@@ -59,7 +61,8 @@ class TrailerService(
         tmdbSettingsDataStore = tmdbSettingsDataStore,
         tmdbService = tmdbService,
         clock = Clock.systemUTC(),
-        maxTrailerVideoHeight = trailerHeightCap(trailerSettingsDataStore)
+        maxTrailerVideoHeight = trailerHeightCap(trailerSettingsDataStore),
+        trailerFallbackConfigured = BuildConfig.TRAILER_API_URL.isNotBlank()
     )
 
     // Cache: "title|year|tmdbId|type|maxHeight" -> trailer playback source (NEGATIVE_CACHE sentinel for misses).
@@ -345,6 +348,10 @@ class TrailerService(
         }
 
         // Fallback to remote trailer resolver if in-app extraction fails.
+        if (!trailerFallbackConfigured) {
+            Log.d(TAG, "In-app extraction failed and no backend trailer fallback URL is configured for ${summarizeUrl(youtubeUrl)}")
+            return null
+        }
         Log.w(TAG, "In-app extraction failed, falling back to backend resolver for ${summarizeUrl(youtubeUrl)}")
         val response = trailerApi.getTrailer(youtubeUrl = youtubeUrl, title = title, year = year)
         if (!response.isSuccessful) {

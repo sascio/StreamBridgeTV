@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +55,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.domain.model.AuthState
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
@@ -101,22 +103,43 @@ fun AccountSettingsContent(
                 item(key = "account_sync_note_signed_out") {
                     AccountInlineNote(text = stringResource(R.string.account_sync_restart_note))
                 }
-                item(key = "account_sign_in_qr") {
-                    SettingsActionButton(
-                        icon = Icons.Default.VpnKey,
-                        title = stringResource(
-                            if (viewModel.usesEmailPasswordLogin) R.string.account_signin_email_title else R.string.account_signin_qr_title
-                        ),
-                        subtitle = stringResource(
-                            if (viewModel.usesEmailPasswordLogin) R.string.account_signin_email_subtitle else R.string.account_signin_qr_subtitle
-                        ),
-                        onClick = onNavigateToAuthQrSignIn,
-                        modifier = if (initialFocusRequester != null) {
-                            Modifier.focusRequester(initialFocusRequester)
-                        } else {
-                            Modifier
+                if (!viewModel.isBackendConfigured && !BuildConfig.FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED) {
+                    item(key = "account_sync_unavailable") {
+                        AccountUnavailableInfoCard(
+                            icon = Icons.Default.CloudOff,
+                            title = stringResource(R.string.account_sync_unavailable_title),
+                            subtitle = stringResource(R.string.account_sync_unavailable_subtitle),
+                            modifier = if (initialFocusRequester != null) {
+                                Modifier.focusRequester(initialFocusRequester)
+                            } else {
+                                Modifier
+                            }
+                        )
+                    }
+                } else {
+                    item(key = "account_sign_in_qr") {
+                        val titleRes = when {
+                            !viewModel.isBackendConfigured -> R.string.account_connect_custom_server_title
+                            viewModel.usesEmailPasswordLogin -> R.string.account_signin_email_title
+                            else -> R.string.account_signin_qr_title
                         }
-                    )
+                        val subtitleRes = when {
+                            !viewModel.isBackendConfigured -> R.string.account_connect_custom_server_subtitle
+                            viewModel.usesEmailPasswordLogin -> R.string.account_signin_email_subtitle
+                            else -> R.string.account_signin_qr_subtitle
+                        }
+                        SettingsActionButton(
+                            icon = Icons.Default.VpnKey,
+                            title = stringResource(titleRes),
+                            subtitle = stringResource(subtitleRes),
+                            onClick = onNavigateToAuthQrSignIn,
+                            modifier = if (initialFocusRequester != null) {
+                                Modifier.focusRequester(initialFocusRequester)
+                            } else {
+                                Modifier
+                            }
+                        )
+                    }
                 }
             }
 
@@ -365,6 +388,56 @@ private fun SyncOverviewLoadingCard() {
             style = MaterialTheme.typography.bodySmall,
             color = NuvioTheme.colors.TextSecondary
         )
+    }
+}
+
+@Composable
+private fun AccountUnavailableInfoCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    var isFocused by remember { mutableStateOf(false) }
+    val cardShape = RoundedCornerShape(NuvioTheme.radii.sm)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .onFocusChanged { isFocused = it.isFocused }
+            .focusable()
+            .background(
+                color = if (isFocused) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
+                shape = cardShape
+            )
+            .border(
+                width = NuvioTheme.spacing.xxs,
+                color = if (isFocused) NuvioTheme.colors.FocusRing else Color.Transparent,
+                shape = cardShape
+            )
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = NuvioTheme.colors.TextSecondary
+        )
+        Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = NuvioTheme.colors.TextPrimary,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = subtitle,
+                fontSize = 11.sp,
+                color = NuvioTheme.colors.TextSecondary
+            )
+        }
     }
 }
 

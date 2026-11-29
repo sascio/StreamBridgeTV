@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.auth.diagnostics.AuthDiagnosticsSession
@@ -282,10 +283,15 @@ class AccountViewModel @Inject constructor(
             if (!serverConfiguration.isConfigured) {
                 finishActiveQrDiagnostics(status = "cancelled", reason = "backend_not_configured")
                 cancelQrLoginPolling()
+                val messageRes = if (BuildConfig.FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED) {
+                    R.string.account_error_backend_not_configured
+                } else {
+                    R.string.account_error_backend_not_configured_no_custom
+                }
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = context.getString(R.string.account_error_backend_not_configured),
+                        error = context.getString(messageRes),
                         qrLoginCode = null,
                         qrLoginUserCode = null,
                         qrLoginUrl = null,

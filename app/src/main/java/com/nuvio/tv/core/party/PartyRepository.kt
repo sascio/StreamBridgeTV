@@ -79,7 +79,9 @@ class PartyRepository @Inject constructor(
     private val _sharedStream = MutableStateFlow<PartyStream?>(null)
     val sharedStream: StateFlow<PartyStream?> = _sharedStream.asStateFlow()
 
-    private val _available = MutableStateFlow(serverConfiguration.capabilities.watchParty)
+    private val _available = MutableStateFlow(
+        serverConfiguration.isConfigured && serverConfiguration.capabilities.watchParty
+    )
     val available: StateFlow<Boolean> = _available.asStateFlow()
 
     val canUse: StateFlow<Boolean> = combine(_available, authManager.authState) { available, auth ->
@@ -126,7 +128,7 @@ class PartyRepository @Inject constructor(
 
     fun refreshAvailability() {
         scope.launch {
-            if (!serverConfiguration.capabilities.watchParty) return@launch
+            if (!serverConfiguration.isConfigured || !serverConfiguration.capabilities.watchParty) return@launch
             val enabled = runRemote { api.enabled() } ?: return@launch
             _available.value = enabled
             if (!enabled) finish(PartyEvent.Ended)
@@ -141,6 +143,7 @@ class PartyRepository @Inject constructor(
 
     suspend fun preview(code: String): PartyPreview =
         withContext(dispatcher) {
+            if (!_available.value) return@withContext PartyPreview(error = "unavailable")
             try {
                 api.preview(normalizePartyCode(code))
             } catch (error: CancellationException) {

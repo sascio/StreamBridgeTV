@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.repository
 
 import android.util.Log
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.data.remote.api.ImdbTapframeApi
 import com.nuvio.tv.data.remote.api.SeriesGraphApi
 import kotlinx.coroutines.CoroutineScope
@@ -14,10 +15,22 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ImdbEpisodeRatingsRepository @Inject constructor(
+class ImdbEpisodeRatingsRepository(
     private val imdbTapframeApi: ImdbTapframeApi,
-    private val seriesGraphApi: SeriesGraphApi
+    private val seriesGraphApi: SeriesGraphApi,
+    private val primaryConfigured: Boolean,
+    private val fallbackConfigured: Boolean
 ) {
+    @Inject
+    constructor(
+        imdbTapframeApi: ImdbTapframeApi,
+        seriesGraphApi: SeriesGraphApi
+    ) : this(
+        imdbTapframeApi = imdbTapframeApi,
+        seriesGraphApi = seriesGraphApi,
+        primaryConfigured = BuildConfig.IMDB_TAPFRAME_API_BASE_URL.isNotBlank(),
+        fallbackConfigured = BuildConfig.IMDB_RATINGS_API_BASE_URL.isNotBlank()
+    )
     private data class CacheEntry(
         val episodes: List<ExternalEpisodeRating>,
         val expiresAtMs: Long
@@ -103,6 +116,7 @@ class ImdbEpisodeRatingsRepository @Inject constructor(
     }
 
     private suspend fun fetchFromImdbTapframe(imdbId: String): List<ExternalEpisodeRating> {
+        if (!primaryConfigured) return emptyList()
         return try {
             val response = imdbTapframeApi.getSeasonRatings(imdbId)
             if (!response.isSuccessful) {
@@ -117,6 +131,7 @@ class ImdbEpisodeRatingsRepository @Inject constructor(
     }
 
     private suspend fun fetchFromSeriesGraph(tmdbId: Int): List<ExternalEpisodeRating> {
+        if (!fallbackConfigured) return emptyList()
         return try {
             val response = seriesGraphApi.getSeasonRatings(tmdbId)
             if (!response.isSuccessful) {

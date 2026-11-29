@@ -338,6 +338,9 @@ open class MainActivity : ComponentActivity() {
     @Inject
     lateinit var partyRepository: PartyRepository
 
+    @Inject
+    lateinit var serverConfiguration: com.nuvio.tv.domain.model.ServerConfiguration
+
     /*
      * Held in the activity, not in the player screen: the rewatch question has to survive navigation,
      * the way mobile holds it in `MainAppContent.kt`. `SimklRewatchConsentRepository` is a `@Singleton`
@@ -450,8 +453,11 @@ open class MainActivity : ComponentActivity() {
 
             PartyEffects(partyRepository)
 
-            LaunchedEffect(hasSeenAuthQrOnFirstLaunch, authState) {
-                if (hasSeenAuthQrOnFirstLaunch == false && authState is AuthState.FullAccount) {
+            LaunchedEffect(hasSeenAuthQrOnFirstLaunch, authState, serverConfiguration.isConfigured) {
+                if (
+                    hasSeenAuthQrOnFirstLaunch == false &&
+                    (authState is AuthState.FullAccount || !serverConfiguration.isConfigured)
+                ) {
                     appOnboardingDataStore.setHasSeenAuthQrOnFirstLaunch(true)
                     onboardingCompletedThisSession = true
                 }
@@ -765,6 +771,7 @@ open class MainActivity : ComponentActivity() {
                         // Still loading auth state; nothing to show yet.
                     } else if (
                         hasSeenAuthQrOnFirstLaunch == false &&
+                        serverConfiguration.isConfigured &&
                         authState !is AuthState.FullAccount &&
                         !onboardingCompletedThisSession
                     ) {

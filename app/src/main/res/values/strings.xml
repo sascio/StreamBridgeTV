@@ -599,6 +599,7 @@
     <string name="account_error_not_authenticated">Please sign in first.</string>
     <string name="account_error_service_unavailable">Service unavailable. Please try again later.</string>
     <string name="account_error_backend_not_configured">Account sync server is not configured in this build. Use Server Options to connect a custom server.</string>
+    <string name="account_error_backend_not_configured_no_custom">Account sync is not configured in this build.</string>
     <string name="account_error_invalid_request">Invalid request. Please check your input.</string>
     <string name="account_error_unexpected">An unexpected error occurred.</string>
     <string name="experience_mode_switch_to_essential">Switch to Essential</string>
@@ -2336,6 +2337,12 @@
     <string name="account_signin_qr_subtitle">Scan a QR code and complete email login on your phone</string>
     <string name="account_signin_email_title">Sign In</string>
     <string name="account_signin_email_subtitle">Enter your self-hosted account email and password</string>
+    <string name="account_connect_custom_server_title">Connect Self-Hosted Server</string>
+    <string name="account_connect_custom_server_subtitle">No default sync server is configured. Open server options to connect your server.</string>
+    <string name="account_sync_unavailable_title">Account sync unavailable</string>
+    <string name="account_sync_unavailable_subtitle">No sync server is configured in this build. Addons, library, and progress remain stored locally.</string>
+    <string name="auth_custom_server_setup_instruction">No default sync server is configured. Open Server Options in the top-left corner to connect a self-hosted server.</string>
+    <string name="auth_sync_not_configured_status">Sync server not configured</string>
     <string name="account_signed_in_label">Signed in</string>
     <string name="account_total_label">Total</string>
     <string name="account_loading_sync">Loading sync data\u2026</string>

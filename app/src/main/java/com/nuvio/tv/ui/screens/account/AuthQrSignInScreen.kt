@@ -96,6 +96,7 @@ fun AuthQrSignInScreen(
     val fullAccount = uiState.authState as? AuthState.FullAccount
     val isSignedIn = fullAccount != null
     val isOnboardingMode = onContinue != null
+    val isBackendConfigured = viewModel.isBackendConfigured
     val useEmailLogin = viewModel.usesEmailPasswordLogin
     val useQrLogin = !useEmailLogin
     val isApproved = remember(uiState.qrLoginStatus) {
@@ -135,8 +136,9 @@ fun AuthQrSignInScreen(
         }
     }
 
-    LaunchedEffect(uiState.authState, isSignedIn, uiState.qrLoginCode, uiState.isLoading, uiState.error, exitRequested) {
+    LaunchedEffect(uiState.authState, isBackendConfigured, isSignedIn, uiState.qrLoginCode, uiState.isLoading, uiState.error, exitRequested) {
         if (
+            isBackendConfigured &&
             useQrLogin &&
             !exitRequested &&
             uiState.authState !is AuthState.Loading &&
@@ -207,6 +209,7 @@ fun AuthQrSignInScreen(
                 uiState = uiState,
                 isSignedIn = isSignedIn,
                 isOnboardingMode = isOnboardingMode,
+                isBackendConfigured = isBackendConfigured,
                 useEmailLogin = useEmailLogin,
                 onSignIn = viewModel::signIn,
                 onRefreshOrSignOut = {
@@ -320,26 +323,32 @@ private fun AuthQrLoginPane(
     uiState: AccountUiState,
     isSignedIn: Boolean,
     isOnboardingMode: Boolean,
+    isBackendConfigured: Boolean,
     useEmailLogin: Boolean,
     onSignIn: (String, String) -> Unit,
     onRefreshOrSignOut: () -> Unit,
     onBackOrContinue: () -> Unit,
     initialFocusRequester: FocusRequester
 ) {
-    val focusEmail = useEmailLogin && !isSignedIn
-    val focusMainAction = !focusEmail && !uiState.isLoading
+    val focusEmail = isBackendConfigured && useEmailLogin && !isSignedIn
+    val focusMainAction = (isSignedIn || (isBackendConfigured && !useEmailLogin)) && !uiState.isLoading
     Column(
         modifier = modifier.padding(horizontal = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = if (isSignedIn) {
-                stringResource(R.string.auth_qr_synced_data)
-            } else if (useEmailLogin) {
-                stringResource(R.string.auth_email_instruction)
-            } else {
-                stringResource(R.string.auth_qr_scan_instruction)
+            text = when {
+                isSignedIn -> stringResource(R.string.auth_qr_synced_data)
+                !isBackendConfigured -> stringResource(
+                    if (BuildConfig.FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED) {
+                        R.string.auth_custom_server_setup_instruction
+                    } else {
+                        R.string.account_error_backend_not_configured_no_custom
+                    }
+                )
+                useEmailLogin -> stringResource(R.string.auth_email_instruction)
+                else -> stringResource(R.string.auth_qr_scan_instruction)
             },
             style = MaterialTheme.typography.bodyLarge.copy(
                 color = AuthTextSecondary,
@@ -361,6 +370,14 @@ private fun AuthQrLoginPane(
                 containerColor = AuthSecondaryButtonBackground,
                 contentColor = AuthTextSecondary
             )
+        } else if (!isBackendConfigured) {
+            StatusPill(
+                text = stringResource(R.string.auth_sync_not_configured_status),
+                containerColor = AuthSecondaryButtonBackground,
+                contentColor = AuthTextSecondary
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            AuthTermsAcknowledgement()
         } else if (useEmailLogin) {
             AuthEmailLoginForm(
                 uiState = uiState,
@@ -376,7 +393,7 @@ private fun AuthQrLoginPane(
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isSignedIn || !useEmailLogin) {
+            if (isSignedIn || (isBackendConfigured && !useEmailLogin)) {
                 Button(
                     onClick = onRefreshOrSignOut,
                     enabled = !uiState.isLoading,

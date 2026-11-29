@@ -100,6 +100,14 @@ jobs:
           echo "::notice::$(df -h / | tail -n 1) | mem: $(free -m | awk '/Mem:/ {print $4"MB free/"$2"MB"}')"
           python3 .github/report-failing-tests.py --log gradle-apk.log
 
+      - name: Compile Android TV instrumented tests (fullDebug + playstoreDebug)
+        run: |
+          set -o pipefail
+          ./gradlew :app:compileFullDebugAndroidTestKotlin :app:compilePlaystoreDebugAndroidTestKotlin --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-androidtest.log
+
+      - name: Inspect built APKs & test suites
+        run: python3 .github/inspect-build-outputs.py
+
       - name: Upload debug APKs
         uses: actions/upload-artifact@v6
         with:
