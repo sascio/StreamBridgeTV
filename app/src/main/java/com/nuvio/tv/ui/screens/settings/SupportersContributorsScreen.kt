@@ -91,6 +91,7 @@ import java.util.Locale
 
 private val SUPPORT_URL: String
     get() = BuildConfig.SUPPORT_URL.trim().removeSuffix("/")
+        .ifBlank { "https://github.com/${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}" }
 
 @Composable
 fun SupportersContributorsScreen(

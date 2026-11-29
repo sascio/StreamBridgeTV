@@ -22,7 +22,7 @@ NuvioTV (upstream)
 StreamBridge TV is forked from NuvioTV:
 
   https://github.com/NuvioMedia/NuvioTV
-  upstream pin: 452d8997d32eb96787918d4be6c4bb7d69ef7e4d
+  upstream pin: 452d8997d6bdaff83310c80fc78dc8dde95a545f
   license: GNU General Public License v3.0
 
 Copyright (c) NuvioMedia, Tapframe, and NuvioTV contributors.

@@ -140,6 +140,13 @@ fun AboutSettingsContent(
                             )
 
                             Text(
+                                text = stringResource(R.string.about_tagline),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = NuvioTheme.colors.TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Text(
                                 text = stringResource(R.string.about_made_with_love),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = NuvioTheme.colors.TextSecondary,

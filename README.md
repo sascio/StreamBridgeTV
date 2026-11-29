@@ -1,5 +1,7 @@
 # StreamBridge TV
 
+> **Your Media, Your Way**
+
 Open-source Android TV streaming, media-server, and addon client built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) (GPL-3.0).
 
 ## Features
