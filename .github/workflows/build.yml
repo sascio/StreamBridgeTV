@@ -102,8 +102,13 @@ jobs:
 
       - name: Compile Android TV instrumented tests (fullDebug + playstoreDebug)
         run: |
+          echo "::add-matcher::.github/problem-matchers.json"
           set -o pipefail
-          ./gradlew :app:compileFullDebugAndroidTestKotlin :app:compilePlaystoreDebugAndroidTestKotlin --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-androidtest.log
+          ./gradlew :app:compileFullDebugAndroidTestKotlin :app:compilePlaystoreDebugAndroidTestKotlin --continue --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-androidtest.log
+
+      - name: Surface Android TV test compile errors
+        if: failure()
+        run: python3 .github/report-failing-tests.py --log gradle-androidtest.log
 
       - name: Inspect built APKs & test suites
         run: python3 .github/inspect-build-outputs.py
