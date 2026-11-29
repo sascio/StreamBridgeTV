@@ -77,7 +77,7 @@ jobs:
 
       - name: Surface failing tests and Gradle errors
         if: always()
-        run: python3 .github/report-failing-tests.py app/build/test-results
+        run: python3 .github/report-failing-tests.py --log gradle-test.log app/build/test-results
 
       - name: Upload unit test reports
         if: always()
@@ -91,11 +91,13 @@ jobs:
       - name: Build debug APKs (fullDebug + playstoreDebug)
         run: |
           set -o pipefail
-          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --stacktrace 2>&1 | tee gradle-test.log
+          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --stacktrace 2>&1 | tee gradle-apk.log
 
       - name: Surface APK build errors
         if: failure()
-        run: python3 .github/report-failing-tests.py app/build/test-results
+        run: |
+          echo "::notice::$(df -h / | tail -n 1) | mem: $(free -m | awk '/Mem:/ {print $4"MB free/"$2"MB"}')"
+          python3 .github/report-failing-tests.py --log gradle-apk.log
 
       - name: Upload debug APKs
         uses: actions/upload-artifact@v6
