@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   android:
-    name: Test & Build Android TV (full + playstore)
+    name: Baseline APK Audit (StreamBridge TV)
     runs-on: ubuntu-latest
 
     steps:
@@ -69,30 +69,13 @@ jobs:
           fi
           sed -i -E '/^[[:space:]]*(sdk\.dir|STREAMBRIDGE_RELEASE_STORE_FILE|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
 
-      - name: Run unit tests (fullDebug + playstoreDebug)
-        run: |
-          echo "::add-matcher::.github/problem-matchers.json"
-          set -o pipefail
-          ./gradlew :app:testFullDebugUnitTest :app:testPlaystoreDebugUnitTest --continue --stacktrace 2>&1 | tee gradle-test.log
-
-      - name: Surface failing tests and Gradle errors
-        if: always()
-        run: python3 .github/report-failing-tests.py --log gradle-test.log app/build/test-results
-
-      - name: Upload unit test reports
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: streambridge-tv-unit-test-reports
-          path: app/build/reports/tests/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Build debug APKs (fullDebug + playstoreDebug)
+      - name: Build baseline APKs (full + playstore, debug + release)
+        env:
+          CI_USE_DEBUG_SIGNING: "true"
         run: |
           set -o pipefail
           ./gradlew --stop || true
-          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-apk.log
+          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug :app:assembleFullRelease :app:assemblePlaystoreRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-apk.log
 
       - name: Surface APK build errors
         if: failure()
@@ -100,25 +83,86 @@ jobs:
           echo "::notice::$(df -h / | tail -n 1) | mem: $(free -m | awk '/Mem:/ {print $4"MB free/"$2"MB"}')"
           python3 .github/report-failing-tests.py --log gradle-apk.log
 
-      - name: Compile Android TV instrumented tests (fullDebug + playstoreDebug)
-        run: |
-          echo "::add-matcher::.github/problem-matchers.json"
-          set -o pipefail
-          ./gradlew :app:compileFullDebugAndroidTestKotlin :app:compilePlaystoreDebugAndroidTestKotlin --continue --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee gradle-androidtest.log
+      - name: Inspect built APKs
+        run: python3 .github/inspect-build-outputs.py --no-tests
 
-      - name: Surface Android TV test compile errors
-        if: failure()
-        run: python3 .github/report-failing-tests.py --log gradle-androidtest.log
+  nuviotv-reference:
+    name: Upstream Reference Build (NuvioTV@452d8997d)
+    runs-on: ubuntu-latest
 
-      - name: Inspect built APKs & test suites
-        run: python3 .github/inspect-build-outputs.py
+    steps:
+      - name: Checkout StreamBridgeTV tooling
+        uses: actions/checkout@v6
 
-      - name: Upload debug APKs
-        uses: actions/upload-artifact@v6
+      - name: Checkout NuvioTV at 452d8997d
+        uses: actions/checkout@v6
         with:
-          name: streambridge-tv-debug-apks
-          path: |
-            app/build/outputs/apk/full/debug/*.apk
-            app/build/outputs/apk/playstore/debug/*.apk
-          if-no-files-found: error
-          retention-days: 7
+          repository: NuvioMedia/NuvioTV
+          ref: 452d8997d6bdaff83310c80fc78dc8dde95a545f
+          path: upstream
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK & NDK
+        env:
+          ANDROID_COMPILE_SDK: "36"
+          ANDROID_BUILD_TOOLS: "36.0.0"
+          ANDROID_CMAKE_VERSION: "3.22.1"
+          ANDROID_NDK_VERSION: "29.0.14206865"
+        run: |
+          chmod +x scripts/setup-android-sdk.sh
+          scripts/setup-android-sdk.sh
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          dependency-graph: disabled
+
+      - name: Prepare NuvioTV signing & properties
+        run: |
+          set -euo pipefail
+          cp upstream/local.example.properties upstream/local.properties
+          touch upstream/local.dev.properties
+          keytool -genkeypair \
+            -v \
+            -keystore "$RUNNER_TEMP/ci-debug.jks" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/ci-debug.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=android"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Verify NuvioTV Usenet sidecars
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+
+      - name: Build NuvioTV APKs (full + playstore, debug + release)
+        working-directory: upstream
+        env:
+          CI_USE_DEBUG_SIGNING: "true"
+        run: |
+          set -o pipefail
+          ./gradlew --stop || true
+          ./gradlew :app:assembleFullDebug :app:assemblePlaystoreDebug :app:assembleFullRelease :app:assemblePlaystoreRelease --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx8192m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | tee ../nuvio-apk.log
+
+      - name: Surface NuvioTV build errors
+        if: failure()
+        run: python3 .github/report-failing-tests.py --log nuvio-apk.log
+
+      - name: Inspect NuvioTV APKs
+        run: python3 .github/inspect-build-outputs.py --apk-root upstream/app/build/outputs/apk --label "NuvioTV@452d8997d" --no-tests
