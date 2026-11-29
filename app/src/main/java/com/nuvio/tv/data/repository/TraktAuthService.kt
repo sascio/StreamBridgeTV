@@ -35,12 +35,28 @@ sealed interface TraktTokenPollResult {
 }
 
 @Singleton
-class TraktAuthService @Inject constructor(
-    @ApplicationContext private val context: Context,
+class TraktAuthService internal constructor(
+    private val context: Context,
     private val traktApi: TraktApi,
     private val traktAuthDataStore: TraktAuthDataStore,
-    private val authSessionNoticeDataStore: AuthSessionNoticeDataStore
+    private val authSessionNoticeDataStore: AuthSessionNoticeDataStore,
+    private val clientIdProvider: () -> String,
+    private val clientSecretProvider: () -> String
 ) {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        traktApi: TraktApi,
+        traktAuthDataStore: TraktAuthDataStore,
+        authSessionNoticeDataStore: AuthSessionNoticeDataStore
+    ) : this(
+        context = context,
+        traktApi = traktApi,
+        traktAuthDataStore = traktAuthDataStore,
+        authSessionNoticeDataStore = authSessionNoticeDataStore,
+        clientIdProvider = { BuildConfig.TRAKT_CLIENT_ID },
+        clientSecretProvider = { BuildConfig.TRAKT_CLIENT_SECRET }
+    )
     private val refreshLeewaySeconds = 60L
     private val writeRequestMutex = Mutex()
     private val tokenRefreshMutex = Mutex()
@@ -118,7 +134,7 @@ class TraktAuthService @Inject constructor(
     }
 
     fun hasRequiredCredentials(): Boolean {
-        return BuildConfig.TRAKT_CLIENT_ID.isNotBlank() && BuildConfig.TRAKT_CLIENT_SECRET.isNotBlank()
+        return clientIdProvider().isNotBlank() && clientSecretProvider().isNotBlank()
     }
 
     suspend fun getCurrentAuthState(): TraktAuthState = traktAuthDataStore.getCurrentState()
@@ -157,7 +173,7 @@ class TraktAuthService @Inject constructor(
         // Retry-After header when the server supplies a short back-off.
         suspend fun requestOnce(): Response<TraktDeviceCodeResponseDto> =
             traktApi.requestDeviceCode(
-                TraktDeviceCodeRequestDto(clientId = BuildConfig.TRAKT_CLIENT_ID)
+                TraktDeviceCodeRequestDto(clientId = clientIdProvider())
             )
 
         var response = try {
@@ -212,8 +228,8 @@ class TraktAuthService @Inject constructor(
             traktApi.requestDeviceToken(
                 TraktDeviceTokenRequestDto(
                     code = deviceCode,
-                    clientId = BuildConfig.TRAKT_CLIENT_ID,
-                    clientSecret = BuildConfig.TRAKT_CLIENT_SECRET
+                    clientId = clientIdProvider(),
+                    clientSecret = clientSecretProvider()
                 )
             )
         } catch (e: IOException) {
@@ -275,8 +291,8 @@ class TraktAuthService @Inject constructor(
                 traktApi.refreshToken(
                     TraktRefreshTokenRequestDto(
                         refreshToken = refreshToken,
-                        clientId = BuildConfig.TRAKT_CLIENT_ID,
-                        clientSecret = BuildConfig.TRAKT_CLIENT_SECRET,
+                        clientId = clientIdProvider(),
+                        clientSecret = clientSecretProvider(),
                         redirectUri = traktRedirectUri()
                     )
                 )
@@ -313,8 +329,8 @@ class TraktAuthService @Inject constructor(
                     traktApi.revokeToken(
                         TraktRevokeRequestDto(
                             token = accessToken,
-                            clientId = BuildConfig.TRAKT_CLIENT_ID,
-                            clientSecret = BuildConfig.TRAKT_CLIENT_SECRET
+                            clientId = clientIdProvider(),
+                            clientSecret = clientSecretProvider()
                         )
                     )
                 }

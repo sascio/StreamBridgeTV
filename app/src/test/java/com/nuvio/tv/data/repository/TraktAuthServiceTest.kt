@@ -31,7 +31,9 @@ class TraktAuthServiceTest {
             context = mockk<Context>(relaxed = true),
             traktApi = traktApi,
             traktAuthDataStore = traktAuthDataStore,
-            authSessionNoticeDataStore = authSessionNoticeDataStore
+            authSessionNoticeDataStore = authSessionNoticeDataStore,
+            clientIdProvider = { "test-trakt-client-id" },
+            clientSecretProvider = { "test-trakt-client-secret" }
         )
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
@@ -56,7 +58,9 @@ class TraktAuthServiceTest {
             context = mockk<Context>(relaxed = true),
             traktApi = traktApi,
             traktAuthDataStore = traktAuthDataStore,
-            authSessionNoticeDataStore = authSessionNoticeDataStore
+            authSessionNoticeDataStore = authSessionNoticeDataStore,
+            clientIdProvider = { "test-trakt-client-id" },
+            clientSecretProvider = { "test-trakt-client-secret" }
         )
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
